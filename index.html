@@ -310,7 +310,7 @@ select:hover,input:hover,.btn:hover{border-color:var(--cy)}
   <div id="mine-body"></div>
 </div></section>
 
-<script src="data.js"></script>
+<script>document.write('<script src="data.js?t='+Math.floor(Date.now()/6e5)+'"><\/script>')</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js"></script>
 <script>
 {
@@ -372,6 +372,7 @@ function render(){
 }
 const upd=()=>{shown=100;render()};
 ['q'].forEach(i=>$(i).addEventListener('input',upd));['tag','month','sort'].forEach(i=>$(i).addEventListener('change',upd));
+$('list').addEventListener('error',e=>{const i=e.target;if(i.classList&&i.classList.contains('cap')&&!i.dataset.f){i.dataset.f=1;i.src=i.src.replace(/\/[0-9a-f]{40}\/capsule_231x87\.jpg/,'/header.jpg').replace('capsule_231x87.jpg','header.jpg')}},true);
 $('more').addEventListener('click',()=>{shown+=100;render()});
 $('reset').addEventListener('click',()=>{$('q').value='';$('tag').value='';$('month').value='';$('sort').value='new';day='';days();upd()});
 $('days').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;day=day===b.dataset.d?'':b.dataset.d;days();upd()});
