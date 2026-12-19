@@ -356,6 +356,8 @@ select:hover,input:hover,.btn:hover{border-color:var(--cy)}
     <p><b>Schritt 2:</b> In OBS eine <b>Browserquelle</b> hinzufügen, Breite 1920, Höhe 1080, und diese Adresse eintragen. Haken bei „Audio über OBS steuern“, wenn der Sound in den Stream soll.</p>
     <div class="obsrow"><input id="obsurl" readonly aria-label="Adresse für die Browserquelle"><button class="btn" id="obscopy" type="button">Kopieren</button></div>
     <p class="pf">Die Adresse enthält deinen Schlüssel, zeig sie also nicht im Stream und gib sie nicht weiter. Mit <code>&amp;bg=0</code> am Ende wird der Hintergrund durchsichtig. <span id="mainurl" hidden></span></p>
+    <p><b>Twitch-Panel:</b> In der Konfiguration der DEMOuntag-Extension diese <b>Gist-ID</b> eintragen (ohne Schlüssel, die darf öffentlich sein):</p>
+    <div class="obsrow"><input id="gistid" readonly aria-label="Gist-ID für die Twitch-Extension"><button class="btn" id="gistcopy" type="button">Kopieren</button></div>
   </details>
   <div class="win" id="win" hidden></div>
 </div></section>
@@ -373,6 +375,8 @@ select:hover,input:hover,.btn:hover{border-color:var(--cy)}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(SYNC_KEYS.includes(k)){try{localStorage.setItem('dr-updated',Date.now())}catch(e){}cloud.later()}}};
+/* „Jetzt gespielt“ für die Twitch-Extension: nur Titel, Bild und Zeit, öffentlich lesbar über die Gist-ID */
+const jetzt={get(){try{return JSON.parse(localStorage.getItem('dr-jetzt'))||{now:null,last:[],spinAt:0}}catch(e){return {now:null,last:[],spinAt:0}}},set(v){try{localStorage.setItem('dr-jetzt',JSON.stringify(v))}catch(e){}}};
 /* Online-Speicher (GitHub Gist) */
 const SYNC_KEYS=['dr-votes','dr-played','dr-liked'];
 const cloud={
@@ -381,7 +385,7 @@ const cloud={
   spin:null,t:null,
   state(){const o={updated:+localStorage.getItem('dr-updated')||0,spin:this.spin};SYNC_KEYS.forEach(k=>{try{o[k]=JSON.parse(localStorage.getItem(k))||{}}catch(e){o[k]={}}});return o},
   api(path,opt={}){const c=this.cfg();return fetch('https://api.github.com'+path,{...opt,headers:{'Authorization':'Bearer '+c.token,'Accept':'application/vnd.github+json',...(opt.headers||{})},cache:'no-store'})},
-  async push(){const c=this.cfg();if(!c.token||!c.gist)return;try{const r=await this.api('/gists/'+c.gist,{method:'PATCH',body:JSON.stringify({files:{'demountag.json':{content:JSON.stringify(this.state())}}})});cloudStatus(r.ok?'ok':'err '+r.status)}catch(e){cloudStatus('err')}},
+  async push(){const c=this.cfg();if(!c.token||!c.gist)return;try{const r=await this.api('/gists/'+c.gist,{method:'PATCH',body:JSON.stringify({files:{'demountag.json':{content:JSON.stringify(this.state())},'jetzt.json':{content:JSON.stringify(jetzt.get())}}})});cloudStatus(r.ok?'ok':'err '+r.status)}catch(e){cloudStatus('err')}},
   later(){clearTimeout(this.t);this.t=setTimeout(()=>this.push(),1200)},
   async pull(){const c=this.cfg();if(!c.token||!c.gist)return null;const r=await this.api('/gists/'+c.gist);if(!r.ok)throw new Error(r.status);const g=await r.json();const f=g.files['demountag.json'];return JSON.parse(f.truncated?await (await fetch(f.raw_url)).text():f.content)}
 };
@@ -598,7 +602,7 @@ function seq(n,seed,end){const r=rng(seed),out=[];let cur=-1,delay=45;for(;;){le
 /* Verbindung zur OBS-Seite */
 let ch=store.get('dr-channel','');if(!ch){ch='demountag-'+Math.random().toString(36).slice(2,12);store.set('dr-channel',ch)}
 const bc=('BroadcastChannel' in window)?new BroadcastChannel('demountag'):null;
-function send(msg){const m=JSON.stringify(msg);try{bc&&bc.postMessage(m)}catch(e){}try{localStorage.setItem('dr-live',m)}catch(e){}if(msg.t==='spin'){cloud.spin=msg;clearTimeout(cloud.t);cloud.push()}}
+function send(msg){const m=JSON.stringify(msg);try{bc&&bc.postMessage(m)}catch(e){}try{localStorage.setItem('dr-live',m)}catch(e){}if(msg.t==='spin'){cloud.spin=msg;const j=jetzt.get();j.spinAt=msg.at;jetzt.set(j);clearTimeout(cloud.t);cloud.push()}}
 const potIds=()=>liked().map(x=>x.id);
 let lastPot='';
 function sendPot(){const ids=potIds().join(',');if(ids===lastPot)return;lastPot=ids;send({t:'pot',ids:potIds()})}
@@ -622,6 +626,7 @@ $('spin').addEventListener('click',()=>{
 function finish(t){
   t.classList.remove('hit');t.classList.add('won');$('grid').classList.remove('run');
   const x=byId[t.dataset.id],d=DET[x.game||x.id]||{};
+  const j=jetzt.get(),cur={id:x.id,name:name(x),img:head(x),dev:(d.dev||[]).slice(0,2).join(', '),at:Date.now()};j.last=[cur,...(j.last||[]).filter(y=>y.id!==x.id)].slice(0,5);j.now=cur;j.spinAt=0;jetzt.set(j);
   votes[x.id]='x';played[x.id]=today();store.set('dr-votes',votes);store.set('dr-played',played);
   tune([523,659,784,1047,784,1047,1319],.11);
   const conf=matchMedia('(prefers-reduced-motion: reduce)').matches?'':Array.from({length:60},(_,i)=>`<i style="--x:${Math.random()*100}vw;--d:${(Math.random()*1.5+1.2).toFixed(2)}s;--w:${(Math.random()*.6).toFixed(2)}s;--c:${['#ff2e88','#22e4ff','#ffe14d','#2ecc71'][i%4]}"></i>`).join('');
@@ -630,17 +635,17 @@ function finish(t){
   $('win').hidden=false;spinning=false;
 }
 $('win').addEventListener('click',e=>{
-  if(e.target.id==='back'){const id=e.target.dataset.id;votes[id]='y';delete played[id];store.set('dr-votes',votes);store.set('dr-played',played)}
+  if(e.target.id==='back'){const id=e.target.dataset.id;votes[id]='y';delete played[id];{const j=jetzt.get();j.last=(j.last||[]).filter(y=>y.id!==id);if(j.now&&j.now.id===id)j.now=j.last[0]||null;jetzt.set(j)}store.set('dr-votes',votes);store.set('dr-played',played)}
   if(e.target.id==='back'||e.target.id==='again'||e.target===$('win'))closeWin();
 });
 function closeWin(){$('win').hidden=true;tiles();send({t:'close'})}
-{const obsUrl=()=>{const c=cloud.cfg(),u=new URL('obs.html',location.href);u.search=c.gist?`?gist=${c.gist}&key=${c.token}`:'';$('obsurl').value=c.gist?u.href:'Erst Schritt 1 erledigen';};obsUrl();
+{const obsUrl=()=>{const c=cloud.cfg(),u=new URL('obs.html',location.href);u.search=c.gist?`?gist=${c.gist}&key=${c.token}`:'';$('obsurl').value=c.gist?u.href:'Erst Schritt 1 erledigen';$('gistid').value=c.gist||'Erst Schritt 1 erledigen';};obsUrl();
 if(cloud.cfg().gist)cloudStatus('ok');
 $('ghgo').addEventListener('click',async()=>{const token=$('ghkey').value.trim();if(!token)return;$('ghstate').textContent='… verbinde';
   try{const c={token,gist:cloud.cfg().gist||''};cloud.save(c);
     if(!c.gist){const r=await cloud.api('/gists',{method:'POST',body:JSON.stringify({description:'DEMOuntag Speicher',public:false,files:{'demountag.json':{content:JSON.stringify(cloud.state())}}})});if(!r.ok)throw new Error(r.status);c.gist=(await r.json()).id;cloud.save(c)}
     else await cloud.push();
-    $('ghkey').value='';obsUrl();cloudStatus('ok')}catch(e){localStorage.removeItem('dr-gh');$('ghstate').textContent='⚠ Schlüssel passt nicht ('+e.message+'). Hat er das Häkchen bei „gist“?'}});$('obscopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('obsurl').value);$('obscopy').textContent='Kopiert!'}catch(e){$('obsurl').select()}setTimeout(()=>$('obscopy').textContent='Kopieren',1500)})}
+    $('ghkey').value='';obsUrl();cloudStatus('ok')}catch(e){localStorage.removeItem('dr-gh');$('ghstate').textContent='⚠ Schlüssel passt nicht ('+e.message+'). Hat er das Häkchen bei „gist“?'}});$('gistcopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('gistid').value);$('gistcopy').textContent='Kopiert!'}catch(e){$('gistid').select()}setTimeout(()=>$('gistcopy').textContent='Kopieren',1500)});$('obscopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('obsurl').value);$('obscopy').textContent='Kopiert!'}catch(e){$('obsurl').select()}setTimeout(()=>$('obscopy').textContent='Kopieren',1500)})}
 const sndUI=()=>{$('snd').textContent=sound?'♪ SOUND AN':'♪ SOUND AUS';$('snd').setAttribute('aria-pressed',sound)};sndUI();
 $('snd').addEventListener('click',()=>{sound=!sound;store.set('dr-sound',sound);sndUI();beep(880)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('win').hidden)closeWin()});
