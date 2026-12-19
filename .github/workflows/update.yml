@@ -1,0 +1,34 @@
+name: Demos aktualisieren
+
+on:
+  schedule:
+    - cron: '23 4 * * 1'   # jeden Montag ca. 5:23 Uhr deutscher Zeit
+  workflow_dispatch:        # manuell starten: Actions > Demos aktualisieren > Run workflow
+    inputs:
+      swipe_month:
+        description: 'Monat für den Swipe-Reiter (JJJJ-MM)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Demos von Steam holen
+        env:
+          SWIPE_MONTH: ${{ inputs.swipe_month || vars.SWIPE_MONTH }}
+        run: python scripts/update.py
+      - name: Änderungen speichern
+        run: |
+          git config user.name "demo-radar-bot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data.js data/details.json
+          git diff --cached --quiet || git commit -m "Demos aktualisiert $(date +%F)"
+          git push

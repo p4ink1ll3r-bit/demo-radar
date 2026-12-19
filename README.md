@@ -1,0 +1,18 @@
+# Demo Radar
+
+Sammelt neue Spiel-Demos auf Steam und zeigt sie auf einer Webseite:
+
+- **Sammlung:** alle Demos der letzten 3 Monate, filterbar nach Genre/Tag, Monat, Tag und Name
+- **Swipe:** Karten mit Screenshots und Trailer, Like nach rechts, Dislike nach links (Likes werden im Browser gespeichert)
+
+## Aktualisierung
+
+Jeden Montag früh holt GitHub Actions automatisch die neuen Demos (`.github/workflows/update.yml`).
+Manuell: Reiter **Actions** → **Demos aktualisieren** → **Run workflow**. Dort lässt sich auch der Swipe-Monat setzen (z. B. `2027-01`).
+
+## Dateien
+
+- `index.html` – die Webseite
+- `data.js` – die Demo-Daten (wird vom Update erzeugt)
+- `data/details.json` – Zwischenspeicher für Screenshots und Trailer
+- `scripts/update.py` – holt die Daten von Steam
