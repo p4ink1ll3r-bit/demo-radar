@@ -278,7 +278,7 @@ select:hover,input:hover,.btn:hover{border-color:var(--cy)}
 @media(max-width:820px){.card{display:flex!important;flex-direction:column}.cm{flex:1;border-right:0}.ci{flex:none}.body{max-height:7em!important}.deck{height:min(84vh,780px)}}
 .obs{margin-top:28px;border:2px solid var(--line);background:#0b0916;padding:12px 16px}
 .obs summary{cursor:pointer;font:400 12px "Press Start 2P",monospace;color:var(--cy);padding:6px 0}
-.obs p{color:var(--mute);max-width:70ch}
+.obs p,.obs ol{color:var(--mute);max-width:80ch}.obs li{margin:6px 0}.obs b{color:var(--ink)}.obs code{color:var(--acc2)}
 .obsrow{display:flex;gap:8px}.obsrow input{flex:1;font-size:14px}
 @media(prefers-reduced-motion:reduce){body::before,.logo,.logo .cur,.coin,.card.top,.pop,.win .box,.wl,.deck.shake{animation:none!important}}
 </style>
@@ -335,9 +335,13 @@ select:hover,input:hover,.btn:hover{border-color:var(--cy)}
   </div>
   <div class="grid" id="grid"></div>
   <details class="obs"><summary>Im Stream zeigen (OBS)</summary>
-    <p>In OBS eine <b>Browserquelle</b> hinzufügen, Größe 1920 × 1080, und diese Adresse eintragen. Sie zeigt den Topf und die Auslosung, sobald du hier auf PRESS START drückst.</p>
-    <div class="obsrow"><input id="obsurl" readonly aria-label="OBS-Adresse"><button class="btn" id="obscopy" type="button">Kopieren</button></div>
-    <p class="pf">Die Adresse ist dein persönlicher Kanal, gib sie nicht weiter. Neu gelikte Games erscheinen automatisch in OBS.</p>
+    <p><b>So klappt es am zuverlässigsten:</b> Benutze DEMOuntag direkt in OBS, dann teilen sich Seite und Stream-Anzeige automatisch die Likes.</p>
+    <ol>
+      <li>In OBS: <b>Docks → Benutzerdefinierte Browser-Docks</b>, Name „DEMOuntag“, Adresse: <code id="mainurl"></code>. Dort swipen und auf PRESS START drücken.</li>
+      <li>In deiner Szene eine <b>Browserquelle</b> hinzufügen, Breite 1920, Höhe 1080, Adresse unten eintragen. Haken bei „Audio über OBS steuern“ setzen, wenn der Sound in den Stream soll.</li>
+    </ol>
+    <div class="obsrow"><input id="obsurl" readonly aria-label="Adresse für die Browserquelle"><button class="btn" id="obscopy" type="button">Kopieren</button></div>
+    <p class="pf">Die Adresse enthält deinen persönlichen Kanal. Darüber versucht die Seite die Auslosung auch aus einem anderen Browser zu übertragen, das ist aber nicht garantiert. Mit <code>&amp;bg=0</code> am Ende wird der Hintergrund durchsichtig.</p>
   </details>
   <div class="win" id="win" hidden></div>
 </div></section>
@@ -591,7 +595,7 @@ $('win').addEventListener('click',e=>{
   if(e.target.id==='back'||e.target.id==='again'||e.target===$('win'))closeWin();
 });
 function closeWin(){$('win').hidden=true;tiles();send({t:'close'})}
-{const u=new URL('obs.html',location.href);u.search='?ch='+ch;$('obsurl').value=u.href;$('obscopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('obsurl').value);$('obscopy').textContent='Kopiert!'}catch(e){$('obsurl').select()}setTimeout(()=>$('obscopy').textContent='Kopieren',1500)})}
+{$('mainurl').textContent=new URL('./',location.href).href;const u=new URL('obs.html',location.href);u.search='?ch='+ch;$('obsurl').value=u.href;$('obscopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('obsurl').value);$('obscopy').textContent='Kopiert!'}catch(e){$('obsurl').select()}setTimeout(()=>$('obscopy').textContent='Kopieren',1500)})}
 const sndUI=()=>{$('snd').textContent=sound?'♪ SOUND AN':'♪ SOUND AUS';$('snd').setAttribute('aria-pressed',sound)};sndUI();
 $('snd').addEventListener('click',()=>{sound=!sound;store.set('dr-sound',sound);sndUI();beep(880)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('win').hidden)closeWin()});
