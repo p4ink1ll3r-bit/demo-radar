@@ -213,9 +213,21 @@ select:hover,input:hover,.btn:hover{border-color:var(--cy)}
 .acts a{font:400 10px "Press Start 2P",monospace;color:var(--mute)}
 .stamp{font:400 30px "Press Start 2P",monospace!important;border-width:5px;border-radius:0;padding:10px 14px}
 .stamp.y{color:#2ecc71;text-shadow:0 0 14px #2ecc71}.stamp.n{color:#ff4d6a;text-shadow:0 0 14px #ff4d6a}
-.pop{position:absolute;left:50%;top:40%;z-index:5;font:400 28px "Press Start 2P",monospace;pointer-events:none;transform:translateX(-50%);animation:up .9s ease-out forwards}
-.pop.py{color:#2ecc71;text-shadow:3px 3px 0 #000,0 0 20px #2ecc71}.pop.pn{color:#ff4d6a;text-shadow:3px 3px 0 #000,0 0 20px #ff4d6a}
-@keyframes up{to{transform:translate(-50%,-90px) scale(1.3);opacity:0}}
+.pop{position:absolute;left:50%;top:42%;z-index:6;font:400 64px "Press Start 2P",monospace;pointer-events:none;transform:translate(-50%,-50%);animation:popin .9s cubic-bezier(.2,1.5,.4,1) forwards}
+
+@keyframes popin{0%{transform:translate(-50%,-50%) scale(.2) rotate(-12deg);opacity:0}25%{transform:translate(-50%,-50%) scale(1.25) rotate(4deg);opacity:1}45%{transform:translate(-50%,-50%) scale(1) rotate(0)}100%{transform:translate(-50%,-140%) scale(1.05);opacity:0}}
+.pop.py{color:#2ecc71;text-shadow:5px 5px 0 #0b5e30,0 0 40px #2ecc71}
+.pop.pn{color:#ff4d6a;text-shadow:5px 5px 0 #7d0f26,0 0 40px #ff4d6a}
+.burst{position:absolute;left:50%;top:45%;z-index:5;pointer-events:none}
+.burst i{position:absolute;width:var(--s);height:var(--s);background:var(--c);box-shadow:0 0 10px var(--c);animation:fly .8s cubic-bezier(.1,.7,.3,1) forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(270deg);opacity:0}}
+.card.goR{transform:translateX(140%) rotate(22deg)!important;opacity:0}
+.card.goL{transform:translateX(-140%) rotate(-22deg)!important;opacity:0}
+.card.goR::after,.card.goL::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;animation:flash .45s forwards}
+.card.goR::after{background:#2ecc71}.card.goL::after{background:#ff4d6a}
+@keyframes flash{0%{opacity:.55}100%{opacity:0}}
+.deck.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
 .rbtns{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .snd{font:400 10px "Press Start 2P",monospace;color:var(--mute);background:#000;border:2px solid var(--line);min-height:44px;padding:0 12px;cursor:pointer}
 .snd[aria-pressed=false]{opacity:.6}
@@ -264,7 +276,7 @@ select:hover,input:hover,.btn:hover{border-color:var(--cy)}
 .body .tags span{font-size:13px;color:var(--cy)}
 .ci .acts{border-top:2px solid #22e4ff22;background:#0b0916}
 @media(max-width:820px){.card{display:flex!important;flex-direction:column}.cm{flex:1;border-right:0}.ci{flex:none}.body{max-height:7em!important}.deck{height:min(84vh,780px)}}
-@media(prefers-reduced-motion:reduce){body::before,.logo,.logo .cur,.coin,.card.top,.pop,.win .box,.wl{animation:none!important}}
+@media(prefers-reduced-motion:reduce){body::before,.logo,.logo .cur,.coin,.card.top,.pop,.win .box,.wl,.deck.shake{animation:none!important}}
 </style>
 </head>
 <body>
@@ -429,6 +441,7 @@ function score(){const v=Object.values(votes);$('nY').textContent=pad(v.filter(x
 let actx=null,sound=store.get('dr-sound',true);
 function beep(f,d=.06,type='square',vol=.05,when=0){if(!sound)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime+when,o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
 const tune=(ns,step=.09)=>ns.forEach((f,i)=>beep(f,step*1.4,'square',.05,i*step));
+function burst(k){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const b=document.createElement('div');b.className='burst '+k;const cols=k==='y'?['#2ecc71','#7dffb4','#ffe14d','#fff']:['#ff4d6a','#ff2e88','#ffffff','#7a0040'];b.innerHTML=Array.from({length:28},(_,i)=>{const a=Math.random()*Math.PI*2,r=120+Math.random()*220;return `<i style="--dx:${(Math.cos(a)*r).toFixed(0)}px;--dy:${(Math.sin(a)*r).toFixed(0)}px;--c:${cols[i%4]};--s:${6+Math.random()*10|0}px"></i>`}).join('');$('deck').appendChild(b);setTimeout(()=>b.remove(),900)}
 function pop(txt,cls){const d=document.createElement('div');d.className='pop '+cls;d.textContent=txt;$('deck').appendChild(d);setTimeout(()=>d.remove(),900)}
 function media(x){
   const d=DET[x.game||x.id]||{},m=[];
@@ -442,7 +455,7 @@ const gcol=g=>GC[g]||'#ff2e88';
 function cardHTML(x,cls){
   const d=DET[x.game||x.id]||{},m=media(x);
   return `<article class="card ${cls}" data-id="${esc(x.id)}">
-    <div class="stamp y">1UP!</div><div class="stamp n">NOPE</div>
+    <div class="stamp y">LIKE</div><div class="stamp n">NOPE</div>
     <div class="cm"><div class="media">${m.length?'':'<div class="noimg">Keine Bilder bei Steam hinterlegt</div>'}</div>
     ${m.length>1?`<div class="strip">${m.map((s,i)=>`<button type="button" data-i="${i}" class="${s.k==='v'?'play':''}" aria-label="${s.k==='v'?'Trailer':'Screenshot '+i}"><img src="${esc(s.k==='v'?s.thumb:s.src)}" alt=""></button>`).join('')}</div>`:''}</div>
     <div class="ci">
@@ -484,7 +497,7 @@ function vote(v){
   if(hls){hls.destroy();hls=null}
   c.querySelector('video')?.pause();
   c.classList.add(v==='y'?'goR':'goL');
-  if(v==='y'){tune([523,659,784,1047],.07);pop('+1 TOPF','py')}else{tune([330,220],.09);pop('NOPE','pn')}
+  if(v==='y'){tune([523,659,784,1047],.07);pop('LIKE','py');burst('y')}else{tune([330,247,165],.08);pop('NOPE','pn');burst('n');$('deck').classList.remove('shake');void $('deck').offsetWidth;$('deck').classList.add('shake')}
   $('nY').parentElement.classList.toggle('bump',v==='y');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   setTimeout(deal,reduce?0:420);
