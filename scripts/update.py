@@ -45,7 +45,8 @@ while not stop:
         t = re.search(r'data-ds-tagids="\[([\d,]*)\]"', r)
         tids = [int(x) for x in t.group(1).split(',') if x] if t else []
         p = ''.join(c for c, k in (('w', 'win'), ('m', 'mac'), ('l', 'linux')) if f'platform_img {k}' in r)
-        rows.append([appid, title, dt.strftime('%Y-%m-%d'), '' if g == appid else g, [tags[i] for i in tids if i in tags][:5], p])
+        im = re.search(r'/apps/\d+/([0-9a-f]{40})/capsule_231x87', r)
+        rows.append([appid, title, dt.strftime('%Y-%m-%d'), '' if g == appid else g, [tags[i] for i in tids if i in tags][:5], p, im.group(1) if im else ''])
     print('Liste', start, len(rows), rel, flush=True)
     start += 100; time.sleep(1)
 

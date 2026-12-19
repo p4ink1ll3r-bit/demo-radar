@@ -40,7 +40,7 @@ input{flex:1 1 220px}
 .btn:hover{border-color:var(--mute)}
 #info{color:var(--mute);font-size:14px;margin:14px 0 6px}
 #list{list-style:none;margin:0;padding:0}
-#list li{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+#list li{display:grid;grid-template-columns:70px 160px minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .d{font:600 15px/1.2 "Chakra Petch",sans-serif;color:var(--acc2)}
 .t a{color:var(--ink);font-weight:600;text-decoration:none}
 .t a:hover{text-decoration:underline;color:var(--acc)}
@@ -52,7 +52,8 @@ input{flex:1 1 220px}
 .pf{font-size:13px;color:var(--mute)}
 #more{display:block;margin:20px auto}
 .foot{color:var(--mute);font-size:13px;padding-bottom:30px}
-@media(max-width:600px){#list li{grid-template-columns:56px minmax(0,1fr)}.lk{grid-column:2}}
+@media(max-width:600px){#list li{grid-template-columns:96px minmax(0,1fr)}#list .d{grid-column:2}#list .cap{grid-row:1/4;width:96px}.t,.lk{grid-column:2}}
+.cap{width:160px;aspect-ratio:231/87;object-fit:cover;display:block;background:#1a1626;border:2px solid #2a2540}
 /* Swipe */
 #v-swipe{padding-bottom:30px}
 .swtop{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 30px;justify-content:space-between}
@@ -320,8 +321,9 @@ const MON=['Jan.','Feb.','März','Apr.','Mai','Juni','Juli','Aug.','Sep.','Okt.'
 const fmt=d=>{const[y,m,t]=d.split('-');return `${+t}. ${MON[m-1]}`};
 const pf=p=>[p.includes('w')?'Win':'',p.includes('m')?'Mac':'',p.includes('l')?'Linux':''].filter(Boolean).join(' · ');
 const steam=id=>`https://store.steampowered.com/app/${encodeURIComponent(id)}/`;
-const all=(window.DEMOS||[]).map(([id,title,date,game,tags,p])=>({id,title,date,game,tags,p}));
+const all=(window.DEMOS||[]).map(([id,title,date,game,tags,p,im])=>({id,title,date,game,tags,p,im}));
 const DET=window.DETAILS||{};
+const cap=x=>x.im?`https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${encodeURIComponent(x.id)}/${x.im}/capsule_231x87.jpg`:`https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${encodeURIComponent(x.id)}/capsule_231x87.jpg`;
 
 /* Tabs */
 function show(v){
@@ -361,6 +363,7 @@ function render(){
   $('info').textContent=`${r.length.toLocaleString('de-DE')} Demos`+(day?` am ${fmt(day)}`:'')+($('tag').value?` mit „${$('tag').value}“`:'')+($('q').value.trim()?` zu „${$('q').value.trim()}“`:'');
   $('list').innerHTML=r.slice(0,shown).map(x=>`<li>
     <span class="d">${esc(fmt(x.date))}</span>
+    <img class="cap" src="${esc(cap(x))}" alt="" loading="lazy">
     <div class="t"><a href="${steam(x.id)}" target="_blank" rel="noopener">${esc(x.title)}</a> <span class="pf">${esc(pf(x.p))}</span>
       <div class="tags">${x.tags.map(t=>`<button type="button" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>
     <div class="lk"><a href="${steam(x.id)}" target="_blank" rel="noopener">Demo</a>${x.game?`<a href="${steam(x.game)}" target="_blank" rel="noopener">Hauptspiel</a>`:''}</div></li>`).join('');
