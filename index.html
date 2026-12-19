@@ -221,7 +221,7 @@ function cardHTML(x,cls){
     <div class="stamp y">LIKE</div><div class="stamp n">NOPE</div>
     <header><h2>${esc(x.title.replace(/\s*\(?Demo\)?$/i,''))}</h2><div class="meta">Demo seit ${esc(fmt(x.date))}${d.dev&&d.dev.length?' · '+esc(d.dev.join(', ')):''}${x.p?' · '+esc(pf(x.p)):''}</div></header>
     <div class="media">${m.length?'':'<div class="noimg">Keine Bilder bei Steam hinterlegt</div>'}</div>
-    ${m.length>1?`<div class="strip">${m.map((s,i)=>`<button type="button" data-i="${i}" class="${s.k==='v'?'play':''}" aria-label="${s.k==='v'?'Trailer':'Screenshot '+i}"><img src="${esc(s.k==='v'?s.thumb:s.src)}" alt="" loading="lazy"></button>`).join('')}</div>`:''}
+    ${m.length>1?`<div class="strip">${m.map((s,i)=>`<button type="button" data-i="${i}" class="${s.k==='v'?'play':''}" aria-label="${s.k==='v'?'Trailer':'Screenshot '+i}"><img src="${esc(s.k==='v'?s.thumb:s.src)}" alt=""></button>`).join('')}</div>`:''}
     <div class="body">${esc(d.desc||'')}<div class="tags">${x.tags.map(t=>`<button type="button" tabindex="-1">${esc(t)}</button>`).join('')}</div></div>
     <div class="acts"><button type="button" class="no" aria-label="Dislike">✕</button><a href="${steam(x.id)}" target="_blank" rel="noopener">Auf Steam</a><button type="button" class="yes" aria-label="Like">♥</button></div>
   </article>`;
