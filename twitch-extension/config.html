@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<script src="https://extension-files.twitch.tv/helper/v1/twitch-ext.min.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DEMOuntag einrichten</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="cfg">
+<div class="wrap">
+  <h1>DEMOuntag einrichten</h1>
+  <ol>
+    <li>Auf der DEMOuntag-Seite unter <b>Auslosung › Im Stream zeigen</b> einmal mit GitHub verbinden.</li>
+    <li>Dort die <b>Gist-ID</b> kopieren und hier einfügen. Die Adresse der OBS-Quelle geht auch, der Schlüssel darin wird nicht gespeichert.</li>
+    <li>Speichern. Ab der nächsten Auslosung zeigt das Panel die gezogene Demo.</li>
+  </ol>
+  <label for="gist">GIST-ID</label>
+  <div class="row"><input id="gist" autocomplete="off" spellcheck="false" placeholder="z. B. 3f1c9a…"><button class="btn" id="save" type="button" disabled>SPEICHERN</button></div>
+  <div class="state" id="state" role="status"></div>
+  <p class="note">Nie den GitHub-Schlüssel (<code>ghp_…</code>) hier eintragen. Die Gist-ID allein reicht, sie verrät nur, welche Demos gespielt und gelikt wurden.</p>
+</div>
+<script src="common.js"></script>
+<script src="config.js"></script>
+</body>
+</html>
