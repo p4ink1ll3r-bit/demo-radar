@@ -4,7 +4,8 @@ Sammelt neue Spiel-Demos auf Steam und zeigt sie auf einer Webseite:
 
 - **Sammlung:** alle Demos der letzten 3 Monate, filterbar nach Genre/Tag, Monat, Tag und Name
 - **Swipe:** Karten mit Screenshots und Trailer, Like nach rechts, Dislike nach links (Likes werden im Browser gespeichert)
-- **Randomizer:** alle gelikten Games als Titelbilder; der Rahmen springt zufällig durch und bleibt auf einem Game stehen
+- **Randomizer:** alle gelikten Games als Titelbilder; der Rahmen springt zufällig durch und bleibt auf einem Game stehen; das gezogene Game wandert automatisch zu „Gespielt“
+- **Meine Games:** Listen für Gelikt, Gespielt und Nicht gelikt, Games lassen sich zwischen den Listen verschieben
 
 ## Aktualisierung
 
