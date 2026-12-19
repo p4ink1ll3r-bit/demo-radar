@@ -52,12 +52,13 @@ input{flex:1 1 220px}
 .foot{color:var(--mute);font-size:13px;padding-bottom:30px}
 @media(max-width:600px){#list li{grid-template-columns:56px minmax(0,1fr)}.lk{grid-column:2}}
 /* Swipe */
-#swipe{padding-bottom:30px}
+#v-swipe{padding-bottom:30px}
 .swtop{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 30px;justify-content:space-between}
 .score{display:flex;gap:18px;font:700 28px/1 "Chakra Petch",sans-serif}
 .score span{display:block;font:500 13px Inter,sans-serif;color:var(--mute)}
 .score .y{color:var(--yes)}.score .n{color:var(--no)}
-.deck{position:relative;max-width:640px;margin:24px auto 0;height:min(78vh,720px)}
+.sf{justify-content:center;padding-top:16px}
+.deck{position:relative;max-width:640px;margin:16px auto 0;height:min(78vh,720px)}
 .card{position:absolute;inset:0;background:var(--panel);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 50px #0008;transition:transform .45s cubic-bezier(.2,.7,.3,1),opacity .45s,filter .3s}
 .card.b1{transform:translateY(16px) scale(.95);filter:blur(3px) brightness(.6);pointer-events:none}
 .card.b2{transform:translateY(32px) scale(.9);filter:blur(5px) brightness(.45);pointer-events:none}
@@ -95,7 +96,7 @@ input{flex:1 1 220px}
 .empty{text-align:center;color:var(--mute);padding:60px 20px}
 .hint{text-align:center;color:var(--mute);font-size:13px;margin-top:10px}
 /* Randomizer */
-#rand{padding-bottom:40px}
+#v-rand{padding-bottom:40px}
 .rbtns .go{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700;font-size:20px;padding:0 34px;min-height:56px;border-radius:999px}
 .rbtns .go:disabled{opacity:.5;cursor:default}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:24px}
@@ -120,7 +121,7 @@ input{flex:1 1 220px}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
 .rempty{text-align:center;color:var(--mute);padding:60px 20px;grid-column:1/-1}
 /* Meine Games */
-#mine{padding-bottom:40px}
+#v-mine{padding-bottom:40px}
 .grp{margin-top:30px}
 .grp h2{font:700 26px/1.1 "Chakra Petch",sans-serif;margin:0}
 .grp h2 b{color:var(--acc)}
@@ -174,16 +175,22 @@ input{flex:1 1 220px}
   <p class="foot" id="foot"></p>
 </div></main>
 
-<section id="swipe" class="band" hidden><div class="wrap">
+<section id="v-swipe" class="band" hidden><div class="wrap">
   <div class="swtop">
     <div><h1 id="swh">Swipe</h1><p class="sub">Like schiebt die Karte nach rechts, Dislike nach links. Tasten: ← Dislike, → Like.</p></div>
     <div class="score"><div class="y"><b id="nY">0</b><span>Likes</span></div><div class="n"><b id="nN">0</b><span>Dislikes</span></div><div><b id="nL">0</b><span>übrig</span></div></div>
+  </div>
+  <div class="ctl sf">
+    <select id="sg" aria-label="Genre"><option value="">Alle Genres</option></select>
+    <select id="st" aria-label="Tag"><option value="">Alle Tags</option></select>
+    <button class="btn" id="sreset" type="button">Filter aus</button>
+    <span id="smatch" class="pf"></span>
   </div>
   <div class="deck" id="deck"></div>
   <p class="hint"><button class="btn" id="undo" type="button">Letzte Entscheidung zurücknehmen</button> <button class="btn" id="restart" type="button">Von vorn</button></p>
 </div></section>
 
-<section id="rand" class="band" hidden><div class="wrap">
+<section id="v-rand" class="band" hidden><div class="wrap">
   <div class="swtop">
     <div><h1>Randomizer</h1><p class="sub" id="rsub">Alle gelikten Games. Start drücken, der Rahmen springt durch und bleibt auf einem Game stehen.</p></div>
     <div class="rbtns"><button class="btn go" id="spin" type="button">Start</button></div>
@@ -192,7 +199,7 @@ input{flex:1 1 220px}
   <div class="win" id="win" hidden></div>
 </div></section>
 
-<section id="mine" class="band" hidden><div class="wrap">
+<section id="v-mine" class="band" hidden><div class="wrap">
   <h1>Meine Games</h1>
   <p class="sub">Alles, was du geswipt und gezogen hast. Mit den Knöpfen verschiebst du ein Game in eine andere Liste.</p>
   <div id="mine-body"></div>
@@ -215,7 +222,7 @@ const DET=window.DETAILS||{};
 /* Tabs */
 function show(v){
   for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-selected',b.dataset.v===v);
-  ['list-view','list-bar','list-main'].forEach(i=>$(i).hidden=v!=='list');$('swipe').hidden=v!=='swipe';$('rand').hidden=v!=='rand';$('mine').hidden=v!=='mine';
+  ['list-view','list-bar','list-main'].forEach(i=>$(i).hidden=v!=='list');$('v-swipe').hidden=v!=='swipe';$('v-rand').hidden=v!=='rand';$('v-mine').hidden=v!=='mine';
   const h=v==='list'?'#sammlung':'#'+v;if(location.hash!==h)history.replaceState(null,'',h);
   if(v==='swipe')deal();
   if(v==='rand')tiles();
@@ -276,7 +283,21 @@ $('list').addEventListener('click',e=>{const b=e.target.closest('button[data-t]'
 const SM=window.SWIPE_MONTH||'2026-12';const pool=all.filter(x=>x.date.startsWith(SM));
 let votes=store.get('dr-votes',{}),hist=store.get('dr-hist',[]),hls=null;
 $('swh').textContent='Swipe: Demos aus '+['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'][+SM.slice(5)-1]+' '+SM.slice(0,4);
-const left=()=>pool.filter(x=>!(x.id in votes));
+const gen=x=>(DET[x.game||x.id]||{}).genres||[];
+const sf=store.get('dr-swipe-filter',{});
+const fits=x=>(!$('sg').value||gen(x).includes($('sg').value))&&(!$('st').value||x.tags.includes($('st').value));
+const left=()=>pool.filter(x=>!(x.id in votes)&&fits(x));
+{
+  const open=pool.filter(x=>!(x.id in votes)),gc={},tc={};
+  pool.forEach(x=>{gen(x).forEach(g=>gc[g]=(gc[g]||0)+1);x.tags.forEach(t=>tc[t]=(tc[t]||0)+1)});
+  const skip=['Indie','Early Access','Werkzeuge','Design & Illustration','Animation & Modellierung','Videoproduktion','Spieleentwicklung','Bildung','Fotobearbeitung','Softwareschulungen','Audioproduktion','Webpublishing','Dienstprogramme','Buchhaltung'];
+  $('sg').innerHTML+=Object.entries(gc).filter(([g])=>!skip.includes(g)).sort((a,b)=>b[1]-a[1]).map(([g,n])=>`<option value="${esc(g)}">${esc(g)} (${n})</option>`).join('');
+  $('st').innerHTML+=Object.entries(tc).sort((a,b)=>b[1]-a[1]).map(([t,n])=>`<option value="${esc(t)}">${esc(t)} (${n})</option>`).join('');
+  if(sf.g)$('sg').value=sf.g;if(sf.t)$('st').value=sf.t;
+}
+const sfChange=()=>{store.set('dr-swipe-filter',{g:$('sg').value,t:$('st').value});deal()};
+$('sg').addEventListener('change',sfChange);$('st').addEventListener('change',sfChange);
+$('sreset').addEventListener('click',()=>{$('sg').value='';$('st').value='';sfChange()});
 function score(){const v=Object.values(votes);$('nY').textContent=v.filter(x=>x==='y').length;$('nN').textContent=v.filter(x=>x==='n').length;$('nL').textContent=left().length}
 function media(x){
   const d=DET[x.game||x.id]||{},m=[];
@@ -314,7 +335,9 @@ function showMedia(card,i){
 function deal(){
   score();
   const l=left();
-  if(!l.length){$('deck').innerHTML='<div class="empty"><h2>Alle Demos dieses Monats bewertet</h2><p>Mit „Von vorn“ fängst du neu an.</p></div>';return}
+  const on=$('sg').value||$('st').value;
+  $('smatch').textContent=on?`${l.length} offene Demos passen zum Filter`:'';
+  if(!l.length){$('deck').innerHTML=on?'<div class="empty"><h2>Keine offenen Demos mit diesem Filter</h2><p>Wähle ein anderes Genre oder schalte den Filter aus.</p></div>':'<div class="empty"><h2>Alle Demos dieses Monats bewertet</h2><p>Mit „Von vorn“ fängst du neu an.</p></div>';return}
   $('deck').innerHTML=l.slice(0,3).map((x,i)=>cardHTML(x,i?'b'+i:'top')).reverse().join('');
   showMedia($('deck').querySelector('.top'),0);
 }
@@ -336,7 +359,7 @@ $('deck').addEventListener('click',e=>{
   if(e.target.closest('.prev'))return showMedia(c,i-1);
   const s=e.target.closest('.strip button');if(s)showMedia(c,+s.dataset.i);
 });
-addEventListener('keydown',e=>{if($('swipe').hidden||e.target.matches('input,select'))return;if(e.key==='ArrowRight')vote('y');if(e.key==='ArrowLeft')vote('n')});
+addEventListener('keydown',e=>{if($('v-swipe').hidden||e.target.matches('input,select'))return;if(e.key==='ArrowRight')vote('y');if(e.key==='ArrowLeft')vote('n')});
 $('undo').addEventListener('click',()=>{const id=hist.pop();if(!id)return;delete votes[id];store.set('dr-votes',votes);store.set('dr-hist',hist);deal()});
 $('restart').addEventListener('click',()=>{votes={};hist=[];store.set('dr-votes',votes);store.set('dr-hist',hist);deal()});
 /* Swipe mit Maus oder Finger */
