@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>DEMOuntag – OBS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#08070f;--ink:#f2efff;--mute:#a29cbf;--acc:#ff2e88;--acc2:#ffe14d;--cy:#22e4ff;--line:#2a2540}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden}
+body{color:var(--ink);font:20px/1.4 Inter,sans-serif;background:radial-gradient(ellipse at 50% -10%,#2a0f45 0,#08070f 60%)}
+body.clear{background:transparent}
+body:not(.clear)::before{content:"";position:fixed;left:-50%;right:-50%;bottom:-8%;height:50%;background:linear-gradient(#ff2e8822 2px,transparent 2px) 0 0/80px 80px,linear-gradient(90deg,#ff2e8822 2px,transparent 2px) 0 0/80px 80px;transform:perspective(420px) rotateX(62deg);transform-origin:bottom;mask-image:linear-gradient(#0000,#000 70%);animation:floor 2.4s linear infinite}
+@keyframes floor{to{background-position:0 80px,0 0}}
+body:not(.clear)::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 3px,#00000022 3px 4px),radial-gradient(ellipse at center,#0000 60%,#0008)}
+header{position:absolute;top:44px;left:0;right:0;text-align:center}
+.logo{font:400 64px/1 "Press Start 2P",monospace;color:#fff;text-shadow:5px 5px 0 var(--cy),0 0 30px #22e4ff66}
+.logo span{color:var(--acc);font-size:.62em;margin-left:8px;text-shadow:4px 4px 0 #7a0040,0 0 30px #ff2e8899}
+h1{font:700 52px/1 "Pixelify Sans",sans-serif;color:var(--cy);margin:26px 0 0;text-shadow:0 0 18px #22e4ff66}
+.sub{font:400 16px "Press Start 2P",monospace;color:var(--acc2);margin-top:18px;animation:blink 1.4s steps(1) infinite}
+@keyframes blink{50%{opacity:.3}}
+#grid{position:absolute;left:90px;right:90px;top:300px;bottom:70px;display:grid;gap:22px;align-content:center;justify-content:center}
+.tile{position:relative;background:#000;border:4px solid #2a2540;box-shadow:6px 6px 0 #000;transition:transform .08s,border-color .08s;overflow:hidden}
+.tile img{display:block;width:100%;aspect-ratio:460/215;object-fit:cover;filter:blur(9px) brightness(.35) saturate(.5);transition:filter .12s}
+.tile.hit{border-color:var(--acc2);transform:scale(1.08);z-index:2;box-shadow:0 0 0 5px #ffe14d55,0 0 40px #ffe14d99}
+.tile.hit img{filter:blur(5px) brightness(1.15)}
+.tile.won{border-color:var(--acc2);transform:scale(1.1);z-index:2;box-shadow:0 0 0 6px #ffe14d66,0 0 50px #ffe14d}
+.tile.won img{filter:none;transition:filter 1.2s}
+.empty{position:absolute;inset:300px 0 0;display:grid;place-items:center;font:400 22px "Press Start 2P",monospace;color:var(--mute)}
+.win{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:#000c}
+.box{width:900px;background:#0d0b18;border:6px solid var(--acc2);box-shadow:0 0 0 6px #000,0 0 90px #ffe14d77;text-align:center;animation:pop .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.3) rotate(-6deg);opacity:0}}
+.wl{font:400 34px "Press Start 2P",monospace;color:var(--acc2);padding:26px;text-shadow:0 0 20px var(--acc2);animation:blink .5s steps(1) 8}
+.box img{display:block;width:100%;aspect-ratio:460/215;object-fit:cover}
+.box h2{font:400 34px/1.35 "Press Start 2P",monospace;color:#fff;text-shadow:4px 4px 0 var(--acc);margin:26px 30px 10px}
+.box p{color:var(--mute);margin:0 30px 30px;font-size:22px}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:11}
+.conf i{position:absolute;top:-20px;left:var(--x);width:16px;height:16px;background:var(--c);animation:fall var(--d) var(--w) linear forwards}
+@keyframes fall{to{transform:translateY(1150px) rotate(720deg)}}
+#status{position:fixed;right:16px;bottom:10px;font:400 11px "Press Start 2P",monospace;color:#ffffff44}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">DEMO<span>untag</span></div>
+  <h1>Heute wird gespielt …</h1>
+  <div class="sub" id="sub">INSERT COIN</div>
+</header>
+<div id="grid"></div>
+<div class="empty" id="empty" hidden>Der Topf ist noch leer</div>
+<div class="win" id="win" hidden></div>
+<div id="status"></div>
+
+<script>document.write('<script src="data.js?t='+Math.floor(Date.now()/6e5)+'"><\/script>')</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const qs=new URLSearchParams(location.search),ch=qs.get('ch')||'';
+if(qs.get('bg')==='0')document.body.classList.add('clear');
+const all=Object.fromEntries((window.DEMOS||[]).map(([id,title,date,game])=>[id,{id,title,game}]));
+const DET=window.DETAILS||{};
+const name=x=>x.title.replace(/\s*\(?Demo\)?$/i,'');
+const head=x=>{const d=DET[x.game||x.id];return d&&d.header||`https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${encodeURIComponent(x.game||x.id)}/header.jpg`};
+let pot=[],spinning=false,seen=new Set(),hideT=null;
+
+/* Sound */
+let actx=null;
+function beep(f,d=.06,when=0,vol=.06){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime+when,o=actx.createOscillator(),g=actx.createGain();o.type='square';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+const tune=(ns,st)=>ns.forEach((f,i)=>beep(f,st*1.4,i*st));
+
+/* gleicher Ablauf wie auf der Hauptseite */
+const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function seq(n,seed,end){const r=rng(seed),out=[];let cur=-1,delay=45;for(;;){let k;do{k=Math.floor(r()*n)}while(k===cur&&n>1);if(delay>380)k=end;out.push([k,delay]);cur=k;if(k===end&&delay>380)break;delay*=delay<120?1.06:1.12}return out}
+
+function render(ids){
+  pot=ids.filter(id=>all[id]);
+  const n=pot.length,cols=Math.max(3,Math.min(8,Math.ceil(Math.sqrt(n*1.9))));
+  const rows=Math.max(1,Math.ceil(n/cols));
+  const w=Math.min((1740-(cols-1)*22)/cols,((700-(rows-1)*22)/rows)*460/215);
+  $('grid').style.gridTemplateColumns=`repeat(${cols},${Math.floor(w)}px)`;
+  $('grid').innerHTML=pot.map(id=>`<div class="tile" data-id="${esc(id)}"><img src="${esc(head(all[id]))}" alt=""></div>`).join('');
+  $('empty').hidden=n>0;
+  $('sub').textContent=n?`${n} GAMES IM TOPF`:'INSERT COIN';
+}
+function spin(m){
+  if(spinning)return;
+  clearTimeout(hideT);$('win').hidden=true;
+  render(m.ids);spinning=true;
+  const ts=[...$('grid').querySelectorAll('.tile')];if(!ts.length){spinning=false;return}
+  const sq=seq(ts.length,m.seed,m.end);let i=0,cur=-1;
+  $('sub').textContent='DIE AUSLOSUNG LÄUFT …';
+  const step=()=>{
+    const [k,delay]=sq[i++];
+    ts[cur]?.classList.remove('hit');cur=k;ts[cur].classList.add('hit');beep(300+Math.min(delay,400)*1.4,.05);
+    if(i>=sq.length)return setTimeout(()=>win(ts[cur]),700);
+    setTimeout(step,sq[i][1]);
+  };
+  step();
+}
+function win(t){
+  t.classList.remove('hit');t.classList.add('won');
+  const x=all[t.dataset.id],d=DET[x.game||x.id]||{};
+  tune([523,659,784,1047,784,1047,1319],.11);
+  setTimeout(()=>{
+    const conf=Array.from({length:90},(_,i)=>`<i style="--x:${Math.random()*1920}px;--d:${(Math.random()*1.6+1.4).toFixed(2)}s;--w:${(Math.random()*.8).toFixed(2)}s;--c:${['#ff2e88','#22e4ff','#ffe14d','#2ecc71'][i%4]}"></i>`).join('');
+    $('win').innerHTML=`<div class="conf">${conf}</div><div class="box"><div class="wl">★ WINNER ★</div><img src="${esc(head(x))}" alt=""><h2>${esc(name(x))}</h2><p>${esc((d.dev||[]).join(', '))}</p></div>`;
+    $('win').hidden=false;spinning=false;$('sub').textContent='HEUTE WIRD GESPIELT!';
+    hideT=setTimeout(()=>{$('win').hidden=true},30000);
+  },1400);
+}
+function handle(raw,live){
+  let m;try{m=typeof raw==='string'?JSON.parse(raw):raw}catch(e){return}
+  if(!m||!m.t)return;
+  const key=m.t+'|'+(m.at||'')+'|'+(m.ids||[]).join(',');
+  if(m.t==='spin'){if(seen.has(key))return;seen.add(key);if(live&&Date.now()-(m.at||0)<20000)spin(m);else render(m.ids.filter((id,i)=>i!==m.end))}
+  else if(m.t==='pot'){if(!spinning)render(m.ids)}
+  else if(m.t==='close'){if(!spinning){clearTimeout(hideT);$('win').hidden=true}}
+}
+
+/* 1) gleicher Browser (OBS-Dock oder anderer Tab) */
+try{const v=JSON.parse(localStorage.getItem('dr-votes')||'{}');render(Object.keys(v).filter(id=>v[id]==='y'))}catch(e){render([])}
+if('BroadcastChannel' in window){new BroadcastChannel('demountag').onmessage=e=>handle(e.data,true)}
+addEventListener('storage',e=>{if(e.key==='dr-live'&&e.newValue)handle(e.newValue,true)});
+/* 2) über den Kanal aus der Adresse, geht auch von einem anderen Browser aus */
+if(ch){
+  fetch(`https://ntfy.sh/${encodeURIComponent(ch)}/json?poll=1&since=24h`).then(r=>r.text()).then(t=>{
+    const ms=t.trim().split('\n').filter(Boolean).map(l=>{try{return JSON.parse(l)}catch(e){return null}}).filter(x=>x&&x.event==='message');
+    const last=ms.reverse().map(x=>{try{return JSON.parse(x.message)}catch(e){return null}}).find(m=>m&&(m.t==='pot'||m.t==='spin'));
+    if(last&&!spinning)render(last.t==='spin'?last.ids.filter((id,i)=>i!==last.end):last.ids);
+  }).catch(()=>{});
+  const es=new EventSource(`https://ntfy.sh/${encodeURIComponent(ch)}/sse`);
+  es.onmessage=e=>{try{const x=JSON.parse(e.data);if(x.event==='message')handle(x.message,true)}catch(err){}};
+  es.onopen=()=>{$('status').textContent='● LIVE'};
+  es.onerror=()=>{$('status').textContent='○ VERBINDE …'};
+}else $('status').textContent='OHNE KANAL';
+}
+</script>
+</body>
+</html>

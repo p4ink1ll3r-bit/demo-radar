@@ -276,6 +276,10 @@ select:hover,input:hover,.btn:hover{border-color:var(--cy)}
 .body .tags span{font-size:13px;color:var(--cy)}
 .ci .acts{border-top:2px solid #22e4ff22;background:#0b0916}
 @media(max-width:820px){.card{display:flex!important;flex-direction:column}.cm{flex:1;border-right:0}.ci{flex:none}.body{max-height:7em!important}.deck{height:min(84vh,780px)}}
+.obs{margin-top:28px;border:2px solid var(--line);background:#0b0916;padding:12px 16px}
+.obs summary{cursor:pointer;font:400 12px "Press Start 2P",monospace;color:var(--cy);padding:6px 0}
+.obs p{color:var(--mute);max-width:70ch}
+.obsrow{display:flex;gap:8px}.obsrow input{flex:1;font-size:14px}
 @media(prefers-reduced-motion:reduce){body::before,.logo,.logo .cur,.coin,.card.top,.pop,.win .box,.wl,.deck.shake{animation:none!important}}
 </style>
 </head>
@@ -330,6 +334,11 @@ select:hover,input:hover,.btn:hover{border-color:var(--cy)}
     <div class="rbtns"><button class="btn go" id="spin" type="button">PRESS START</button><button class="snd" id="snd" type="button" aria-pressed="true" title="Sound an/aus">♪ SOUND AN</button></div>
   </div>
   <div class="grid" id="grid"></div>
+  <details class="obs"><summary>Im Stream zeigen (OBS)</summary>
+    <p>In OBS eine <b>Browserquelle</b> hinzufügen, Größe 1920 × 1080, und diese Adresse eintragen. Sie zeigt den Topf und die Auslosung, sobald du hier auf PRESS START drückst.</p>
+    <div class="obsrow"><input id="obsurl" readonly aria-label="OBS-Adresse"><button class="btn" id="obscopy" type="button">Kopieren</button></div>
+    <p class="pf">Die Adresse ist dein persönlicher Kanal, gib sie nicht weiter. Neu gelikte Games erscheinen automatisch in OBS.</p>
+  </details>
   <div class="win" id="win" hidden></div>
 </div></section>
 
@@ -533,25 +542,37 @@ const name=x=>x.title.replace(/\s*\(?Demo\)?$/i,'');
 const head=x=>{const d=DET[x.game||x.id];return d&&d.header||`https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${encodeURIComponent(x.game||x.id)}/header.jpg`};
 function tiles(){
   if(spinning)return;
+  setTimeout(sendPot,0);
   const l=liked();
   $('spin').disabled=l.length<2;
   $('rsub').textContent=l.length?`${l.length} Games im Topf. Start drücken und schauen, wo der Rahmen stehen bleibt.`:'Der Topf ist noch leer. Unter „Entdecken“ Games liken, dann landen sie hier.';
   $('grid').innerHTML=l.length?l.map(x=>`<div class="tile" data-id="${esc(x.id)}"><img src="${esc(head(x))}" alt=""><span>${esc(name(x))}</span><button type="button" class="rm" aria-label="${esc(name(x))} aus dem Topf nehmen" title="Aus dem Topf nehmen">✕</button></div>`).join(''):'<p class="rempty">Der Topf ist leer.</p>';
 }
 $('grid').addEventListener('click',e=>{const b=e.target.closest('.rm');if(!b||spinning)return;votes[b.closest('.tile').dataset.id]='x';store.set('dr-votes',votes);tiles()});
+/* Auslosung: Ablauf aus Seed, damit OBS dieselbe Animation zeigt */
+const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function seq(n,seed,end){const r=rng(seed),out=[];let cur=-1,delay=45;for(;;){let k;do{k=Math.floor(r()*n)}while(k===cur&&n>1);if(delay>380)k=end;out.push([k,delay]);cur=k;if(k===end&&delay>380)break;delay*=delay<120?1.06:1.12}return out}
+/* Verbindung zur OBS-Seite */
+let ch=store.get('dr-channel','');if(!ch){ch='demountag-'+Math.random().toString(36).slice(2,12);store.set('dr-channel',ch)}
+const bc=('BroadcastChannel' in window)?new BroadcastChannel('demountag'):null;
+function send(msg){const m=JSON.stringify(msg);try{bc&&bc.postMessage(m)}catch(e){}try{localStorage.setItem('dr-live',m)}catch(e){}fetch('https://ntfy.sh/'+ch,{method:'POST',body:m}).catch(()=>{})}
+const potIds=()=>liked().map(x=>x.id);
+let lastPot='';
+function sendPot(){const ids=potIds().join(',');if(ids===lastPot)return;lastPot=ids;send({t:'pot',ids:potIds()})}
 $('spin').addEventListener('click',()=>{
   const ts=[...$('grid').querySelectorAll('.tile')];if(ts.length<2||spinning)return;
   spinning=true;$('spin').disabled=true;$('grid').classList.add('run');
   ts.forEach(t=>t.classList.remove('won'));
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let cur=-1,delay=reduce?0:45;
-  const end=Math.floor(Math.random()*ts.length);
+  const end=Math.floor(Math.random()*ts.length),seed=Math.floor(Math.random()*2**31);
+  lastPot=ts.map(t=>t.dataset.id).join(',');
+  send({t:'spin',ids:ts.map(t=>t.dataset.id),seed,end,at:Date.now()});
+  const sq=reduce?[[end,0]]:seq(ts.length,seed,end);let i=0,cur=-1;
   const step=()=>{
-    let n;do{n=Math.floor(Math.random()*ts.length)}while(n===cur);
-    if(delay>380||reduce)n=end;
+    const [n,delay]=sq[i++];
     ts[cur]?.classList.remove('hit');cur=n;ts[cur].classList.add('hit');beep(300+Math.min(delay,400)*1.4,.05);
-    if(n===end&&(delay>380||reduce))return setTimeout(()=>finish(ts[cur]),reduce?0:700);
-    delay*=delay<120?1.06:1.12;setTimeout(step,delay);
+    if(i>=sq.length)return setTimeout(()=>finish(ts[cur]),reduce?0:700);
+    setTimeout(step,sq[i][1]);
   };
   step();
 });
@@ -569,7 +590,8 @@ $('win').addEventListener('click',e=>{
   if(e.target.id==='back'){const id=e.target.dataset.id;votes[id]='y';delete played[id];store.set('dr-votes',votes);store.set('dr-played',played)}
   if(e.target.id==='back'||e.target.id==='again'||e.target===$('win'))closeWin();
 });
-function closeWin(){$('win').hidden=true;tiles()}
+function closeWin(){$('win').hidden=true;tiles();send({t:'close'})}
+{const u=new URL('obs.html',location.href);u.search='?ch='+ch;$('obsurl').value=u.href;$('obscopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('obsurl').value);$('obscopy').textContent='Kopiert!'}catch(e){$('obsurl').select()}setTimeout(()=>$('obscopy').textContent='Kopieren',1500)})}
 const sndUI=()=>{$('snd').textContent=sound?'♪ SOUND AN':'♪ SOUND AUS';$('snd').setAttribute('aria-pressed',sound)};sndUI();
 $('snd').addEventListener('click',()=>{sound=!sound;store.set('dr-sound',sound);sndUI();beep(880)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('win').hidden)closeWin()});
