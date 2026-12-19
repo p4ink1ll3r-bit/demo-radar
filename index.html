@@ -239,6 +239,13 @@ select:hover,input:hover,.btn:hover{border-color:var(--cy)}
 .mb button{border-radius:0;font:400 9px "Press Start 2P",monospace}
 #days i{background:#3a2f5e}#days button.on i{background:var(--acc);box-shadow:0 0 10px var(--acc)}
 .bar{background:#100d1c}
+/* Auslosung verdeckt */
+.tile img,.tile span{filter:blur(7px) brightness(.35) saturate(.5);transition:filter .12s}
+.grid.run .tile{filter:none}
+.grid .tile.hit img{filter:blur(4px) brightness(1.15)}
+.grid .tile.hit span{filter:blur(6px) brightness(1.15)}
+.grid .tile.won img,.grid .tile.won span{filter:none;transition:filter 1.2s}
+.grid .tile.won{border-color:var(--acc2)}
 @media(prefers-reduced-motion:reduce){body::before,.logo,.logo .cur,.coin,.card.top,.pop,.win .box,.wl{animation:none!important}}
 </style>
 </head>
