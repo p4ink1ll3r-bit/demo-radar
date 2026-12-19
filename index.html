@@ -61,6 +61,20 @@ input{flex:1 1 220px}
 .score span{display:block;font:500 13px Inter,sans-serif;color:var(--mute)}
 .score .y{color:var(--yes)}.score .n{color:var(--no)}
 .sf{justify-content:center;padding-top:16px}
+.ms{position:relative}
+.msb{font:400 12px "Press Start 2P",monospace;letter-spacing:.05em}
+.msb.on{color:#000;background:var(--acc2);border-color:var(--acc2)}
+.msp{position:absolute;z-index:50;top:calc(100% + 8px);left:50%;transform:translateX(-50%);width:min(760px,92vw);background:#0d0b18;border:2px solid var(--cy);box-shadow:6px 6px 0 #000,0 0 30px #22e4ff33;padding:14px}
+.msq{width:100%;margin-bottom:10px}
+.msl{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 14px;max-height:52vh;overflow:auto;padding-right:6px}
+.msl label{display:flex;align-items:center;gap:8px;padding:6px 6px;cursor:pointer;font-size:15px;border:1px solid transparent}
+.msl label:hover{border-color:var(--line);background:#ffffff08}
+.msl label small{margin-left:auto;color:var(--mute);font-size:12px}
+.msl input{appearance:none;flex:none;width:18px;height:18px;min-height:0;padding:0;border:2px solid var(--mute);background:#000;box-shadow:none;display:grid;place-items:center;cursor:pointer}
+.msl input:checked{background:var(--acc);border-color:var(--acc)}
+.msl input:checked::after{content:"✓";color:#fff;font-size:13px;font-weight:700;line-height:1}
+.msl input:checked+span{color:#fff;font-weight:600}
+.msf{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}
 .deck{position:relative;max-width:640px;margin:16px auto 0;height:min(78vh,720px)}
 .card{position:absolute;inset:0;background:var(--panel);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 50px #0008;transition:transform .45s cubic-bezier(.2,.7,.3,1),opacity .45s,filter .3s}
 .card.b1{transform:translateY(16px) scale(.95);filter:blur(3px) brightness(.6);pointer-events:none}
@@ -319,8 +333,8 @@ select:hover,input:hover,.btn:hover{border-color:var(--cy)}
     <div class="score"><div class="y"><span>LIKES</span><b id="nY">0000</b></div><div class="n"><span>NOPE</span><b id="nN">0000</b></div><div class="l"><span>ÜBRIG</span><b id="nL">0000</b></div></div>
   </div>
   <div class="ctl sf">
-    <select id="sg" aria-label="Genre"><option value="">Alle Genres</option></select>
-    <select id="st" aria-label="Tag"><option value="">Alle Tags</option></select>
+    <div class="ms" id="msg"><button class="btn msb" type="button" aria-expanded="false">GENRES ▾</button><div class="msp" hidden><input class="msq" placeholder="Genre suchen …" aria-label="Genre suchen"><div class="msl"></div><div class="msf"><button class="btn msn" type="button">Keine</button><button class="btn msok" type="button">Fertig</button></div></div></div>
+    <div class="ms" id="mst"><button class="btn msb" type="button" aria-expanded="false">TAGS ▾</button><div class="msp" hidden><input class="msq" placeholder="Tag suchen …" aria-label="Tag suchen"><div class="msl"></div><div class="msf"><button class="btn msn" type="button">Keine</button><button class="btn msok" type="button">Fertig</button></div></div></div>
     <button class="btn" id="sreset" type="button">Filter aus</button>
     <span id="smatch" class="pf"></span>
   </div>
@@ -448,20 +462,31 @@ const SM=window.SWIPE_MONTH||'2026-12';const pool=all.filter(x=>x.date.startsWit
 let votes=store.get('dr-votes',{}),hist=store.get('dr-hist',[]),hls=null;
 $('swh').textContent='Neue Demos aus '+['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'][+SM.slice(5)-1]+' '+SM.slice(0,4)+'. Like: ab in den Topf für die Auslosung. Dislike: weg damit. Tasten: ← Dislike, → Like.';
 const gen=x=>(DET[x.game||x.id]||{}).genres||[];
-const sf=store.get('dr-swipe-filter',{});
-const fits=x=>(!$('sg').value||gen(x).includes($('sg').value))&&(!$('st').value||x.tags.includes($('st').value));
+const sf=store.get('dr-swipe-filter',{});const arr=v=>Array.isArray(v)?v:v?[v]:[];
+const SEL={g:new Set(arr(sf.g)),t:new Set(arr(sf.t))};
+const fits=x=>(!SEL.g.size||gen(x).some(g=>SEL.g.has(g)))&&(!SEL.t.size||x.tags.some(t=>SEL.t.has(t)));
 const left=()=>pool.filter(x=>!(x.id in votes)&&fits(x));
 {
   const open=pool.filter(x=>!(x.id in votes)),gc={},tc={};
   pool.forEach(x=>{gen(x).forEach(g=>gc[g]=(gc[g]||0)+1);x.tags.forEach(t=>tc[t]=(tc[t]||0)+1)});
   const skip=['Indie','Early Access','Werkzeuge','Design & Illustration','Animation & Modellierung','Videoproduktion','Spieleentwicklung','Bildung','Fotobearbeitung','Softwareschulungen','Audioproduktion','Webpublishing','Dienstprogramme','Buchhaltung'];
-  $('sg').innerHTML+=Object.entries(gc).filter(([g])=>!skip.includes(g)).sort((a,b)=>b[1]-a[1]).map(([g,n])=>`<option value="${esc(g)}">${esc(g)} (${n})</option>`).join('');
-  $('st').innerHTML+=Object.entries(tc).sort((a,b)=>b[1]-a[1]).map(([t,n])=>`<option value="${esc(t)}">${esc(t)} (${n})</option>`).join('');
-  if(sf.g)$('sg').value=sf.g;if(sf.t)$('st').value=sf.t;
+  const box=(id,k,entries,label)=>{const el=$(id),list=el.querySelector('.msl'),p=el.querySelector('.msp'),b=el.querySelector('.msb'),q=el.querySelector('.msq');
+    list.innerHTML=entries.map(([v,n])=>`<label data-n="${esc(v.toLowerCase())}"><input type="checkbox" value="${esc(v)}"${SEL[k].has(v)?' checked':''}><span>${esc(v)}</span><small>${n}</small></label>`).join('');
+    const lab=()=>{b.textContent=label+(SEL[k].size?' · '+SEL[k].size:'')+' ▾';b.classList.toggle('on',SEL[k].size>0)};lab();
+    const show=o=>{p.hidden=!o;b.setAttribute('aria-expanded',o);if(o){document.querySelectorAll('.msp').forEach(x=>{if(x!==p)x.hidden=true});q.value='';q.dispatchEvent(new Event('input'));q.focus()}};
+    b.addEventListener('click',e=>{e.stopPropagation();show(p.hidden)});p.addEventListener('click',e=>e.stopPropagation());
+    q.addEventListener('input',()=>{const t=q.value.trim().toLowerCase();list.querySelectorAll('label').forEach(l=>l.hidden=t&&!l.dataset.n.includes(t))});
+    list.addEventListener('change',e=>{const c=e.target;c.checked?SEL[k].add(c.value):SEL[k].delete(c.value);lab();sfChange()});
+    el.querySelector('.msn').addEventListener('click',()=>{SEL[k].clear();list.querySelectorAll('input').forEach(c=>c.checked=false);lab();sfChange()});
+    el.querySelector('.msok').addEventListener('click',()=>show(false));
+    el.lab=lab;};
+  box('msg','g',Object.entries(gc).filter(([g])=>!skip.includes(g)).sort((a,b)=>b[1]-a[1]),'GENRES');
+  box('mst','t',Object.entries(tc).sort((a,b)=>b[1]-a[1]),'TAGS');
+  document.addEventListener('click',()=>document.querySelectorAll('.msp').forEach(x=>{x.hidden=true}));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.msp').forEach(x=>{x.hidden=true})},true);
 }
-const sfChange=()=>{store.set('dr-swipe-filter',{g:$('sg').value,t:$('st').value});deal()};
-$('sg').addEventListener('change',sfChange);$('st').addEventListener('change',sfChange);
-$('sreset').addEventListener('click',()=>{$('sg').value='';$('st').value='';sfChange()});
+const sfChange=()=>{store.set('dr-swipe-filter',{g:[...SEL.g],t:[...SEL.t]});deal()};
+$('sreset').addEventListener('click',()=>{SEL.g.clear();SEL.t.clear();document.querySelectorAll('#v-swipe .msl input').forEach(c=>c.checked=false);$('msg').lab();$('mst').lab();sfChange()});
 const pad=n=>String(n).padStart(4,'0');
 function score(){const v=Object.values(votes);$('nY').textContent=pad(v.filter(x=>x==='y').length);$('nN').textContent=pad(v.filter(x=>x==='n').length);$('nL').textContent=pad(left().length)}
 /* Sound */
@@ -512,7 +537,7 @@ function showMedia(card,i){
 function deal(){
   score();
   const l=left();
-  const on=$('sg').value||$('st').value;
+  const on=SEL.g.size||SEL.t.size;
   $('smatch').textContent=on?`${l.length} offene Demos passen zum Filter`:'';
   if(!l.length){$('deck').innerHTML=on?'<div class="empty"><h2>Keine offenen Demos mit diesem Filter</h2><p>Wähle ein anderes Genre oder schalte den Filter aus.</p></div>':'<div class="empty"><h2>Alle Demos dieses Monats bewertet</h2><p>Mit „Von vorn“ fängst du neu an.</p></div>';return}
   $('deck').innerHTML=l.slice(0,3).map((x,i)=>cardHTML(x,i?'b'+i:'top')).reverse().join('');
