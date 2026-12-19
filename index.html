@@ -131,6 +131,15 @@ input{flex:1 1 220px}
 .mt a:hover{color:var(--acc)}
 .mt small{display:block;color:var(--mute);font-size:13px}
 .mb{margin-top:4px}
+.plist{width:100%;border-collapse:collapse;margin-top:12px;min-width:560px}
+.plist th{text-align:left;font-size:13px;font-weight:500;color:var(--mute);padding:6px 10px;border-bottom:1px solid var(--line)}
+.plist td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+.plist td:nth-child(2){white-space:normal;width:100%}
+.plist img{display:block;width:150px;aspect-ratio:460/215;object-fit:cover;border-radius:6px;background:#222}
+.plist a{color:var(--ink);font-weight:600;text-decoration:none}
+.plist a:hover{color:var(--acc)}
+.plist small{display:block;color:var(--mute);font-size:13px}
+.plist tr:hover td{background:#ffffff08}
 .mb button{font:500 13px Inter,sans-serif;color:var(--mute);background:none;border:1px solid var(--line);border-radius:999px;padding:4px 10px;min-height:32px;cursor:pointer}
 .mb button:hover{color:var(--ink);border-color:var(--mute)}
 @media(prefers-reduced-motion:reduce){.card{transition:none}.tile.won,.win .box{animation:none}}
@@ -211,6 +220,7 @@ function show(v){
   if(v==='swipe')deal();
   if(v==='rand')tiles();
   if(v==='mine')mine();
+  requestAnimationFrame(()=>scrollTo(0,0));
 }
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b)show(b.dataset.v)});
 const fromHash=()=>({'#swipe':'swipe','#randomizer':'rand','#rand':'rand','#mine':'mine'})[location.hash]||'list';
@@ -310,7 +320,7 @@ function deal(){
 }
 function vote(v){
   const c=$('deck').querySelector('.card.top');if(!c||c.dataset.gone)return;
-  c.dataset.gone=1;votes[c.dataset.id]=v;hist.push(c.dataset.id);store.set('dr-votes',votes);store.set('dr-hist',hist.slice(-200));
+  c.dataset.gone=1;votes[c.dataset.id]=v;if(v==='y'){likedAt[c.dataset.id]=today();store.set('dr-liked',likedAt)}hist.push(c.dataset.id);store.set('dr-votes',votes);store.set('dr-hist',hist.slice(-200));
   if(hls){hls.destroy();hls=null}
   c.querySelector('video')?.pause();
   c.classList.add(v==='y'?'goR':'goL');
@@ -339,6 +349,7 @@ $('restart').addEventListener('click',()=>{votes={};hist=[];store.set('dr-votes'
 
 /* Randomizer */
 let spinning=false,played=store.get('dr-played',{});
+const likedAt=store.get('dr-liked',{});
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const fmtDE=d=>{const[y,m,t]=d.split('-');return `${+t}.${+m}.${y}`};
 const byId=Object.fromEntries(all.map(x=>[x.id,x]));
@@ -391,10 +402,14 @@ function mine(){
   $('mine-body').innerHTML=groups.map(([k,h,sub])=>{
     let l=Object.keys(votes).filter(id=>votes[id]===k&&byId[id]).map(id=>byId[id]);
     if(k==='x')l.sort((a,b)=>(played[b.id]||'').localeCompare(played[a.id]||''));
-    return `<section class="grp"><h2>${h} <b>${l.length}</b></h2><p class="sub">${sub}</p>${l.length?`<div class="mgrid">${l.map(x=>`<div class="mt"><img src="${esc(head(x))}" alt=""><div><a href="${steam(x.id)}" target="_blank" rel="noopener">${esc(name(x))}</a>${k==='x'&&played[x.id]?`<small>gespielt am ${esc(fmtDE(played[x.id]))}</small>`:''}<div class="mb">${btn[k].map(([to,l])=>`<button type="button" data-id="${esc(x.id)}" data-to="${to}">${l}</button>`).join('')}</div></div></div>`).join('')}</div>`:'<p class="rempty">Noch nichts hier.</p>'}</section>`;
+    const sec=`<section class="grp"><h2>${h} <b>${l.length}</b></h2><p class="sub">${sub}</p>`;
+    const bt=x=>btn[k].map(([to,lb])=>`<button type="button" data-id="${esc(x.id)}" data-to="${to}">${lb}</button>`).join('');
+    if(!l.length)return sec+'<p class="rempty">Noch nichts hier.</p></section>';
+    if(k==='x')return sec+`<div class="scroll"><table class="plist"><thead><tr><th></th><th>Game</th><th>Geliked am</th><th>Gezogen am</th><th></th></tr></thead><tbody>${l.map(x=>`<tr><td><img src="${esc(head(x))}" alt=""></td><td><a href="${steam(x.id)}" target="_blank" rel="noopener">${esc(name(x))}</a><small>${esc(x.tags.slice(0,3).join(' · '))}</small></td><td>${likedAt[x.id]?esc(fmtDE(likedAt[x.id])):'–'}</td><td>${played[x.id]?esc(fmtDE(played[x.id])):'–'}</td><td class="mb">${bt(x)}</td></tr>`).join('')}</tbody></table></div></section>`;
+    return sec+`<div class="mgrid">${l.map(x=>`<div class="mt"><img src="${esc(head(x))}" alt=""><div><a href="${steam(x.id)}" target="_blank" rel="noopener">${esc(name(x))}</a><div class="mb">${bt(x)}</div></div></div>`).join('')}</div></section>`;
   }).join('');
 }
-$('mine-body').addEventListener('click',e=>{const b=e.target.closest('button[data-to]');if(!b)return;const id=b.dataset.id;votes[id]=b.dataset.to;if(b.dataset.to!=='x')delete played[id];store.set('dr-votes',votes);store.set('dr-played',played);mine()});
+$('mine-body').addEventListener('click',e=>{const b=e.target.closest('button[data-to]');if(!b)return;const id=b.dataset.id;votes[id]=b.dataset.to;if(b.dataset.to==='y'&&!likedAt[id]){likedAt[id]=today();store.set('dr-liked',likedAt)}if(b.dataset.to!=='x')delete played[id];store.set('dr-votes',votes);store.set('dr-played',played);mine()});
 
 show(fromHash());
 }
