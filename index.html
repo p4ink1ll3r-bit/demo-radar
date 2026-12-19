@@ -247,6 +247,23 @@ select:hover,input:hover,.btn:hover{border-color:var(--cy)}
 .grid .tile.hit span{filter:blur(6px) brightness(1.15)}
 .grid .tile.won img,.grid .tile.won span{filter:none;transition:filter 1.2s}
 .grid .tile.won{border-color:var(--acc2)}
+/* Entdecken-Karte breit */
+.deck{max-width:1080px;height:min(76vh,640px);margin-top:22px}
+.card{display:grid!important;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)}
+.cm{display:flex;flex-direction:column;min-height:0;background:#000;border-right:3px solid #22e4ff44}
+.cm .media{flex:1}
+.ci{display:flex;flex-direction:column;min-height:0}
+.card header{padding:20px 22px 14px}
+.card h2{line-height:1.15}
+.genres{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 10px}
+.gb{font:400 10px/1 "Press Start 2P",monospace;color:#08070f;background:var(--g);padding:7px 9px;box-shadow:3px 3px 0 #000,0 0 12px color-mix(in srgb,var(--g) 50%,transparent)}
+.card .meta{font-size:14px;color:var(--mute)}
+.body{flex:1;max-height:none!important;overflow:auto;padding:14px 22px 0!important;font-size:15px;line-height:1.6;color:#d7d2ee}
+.body p{margin:0 0 12px}
+.body .tags{gap:6px 10px}
+.body .tags span{font-size:13px;color:var(--cy)}
+.ci .acts{border-top:2px solid #22e4ff22;background:#0b0916}
+@media(max-width:820px){.card{display:flex!important;flex-direction:column}.cm{flex:1;border-right:0}.ci{flex:none}.body{max-height:7em!important}.deck{height:min(84vh,780px)}}
 @media(prefers-reduced-motion:reduce){body::before,.logo,.logo .cur,.coin,.card.top,.pop,.win .box,.wl{animation:none!important}}
 </style>
 </head>
@@ -420,15 +437,21 @@ function media(x){
   if(!m.length&&d.header)m.push({k:'i',src:d.header});
   return m;
 }
+const GC={'Action':'#ff4d6a','Abenteuer':'#2ecc71','Strategie':'#22e4ff','Rollenspiel':'#b07cff','Simulationen':'#ffe14d','Gelegenheitsspiele':'#ff9f43','Sport':'#4dd0ff','Rennspiele':'#ff6b35','Indie':'#9aa2ad','Massively Multiplayer':'#ff2e88','Kostenlos spielbar':'#7dffb4'};
+const gcol=g=>GC[g]||'#ff2e88';
 function cardHTML(x,cls){
   const d=DET[x.game||x.id]||{},m=media(x);
   return `<article class="card ${cls}" data-id="${esc(x.id)}">
     <div class="stamp y">1UP!</div><div class="stamp n">NOPE</div>
-    <header><h2>${esc(x.title.replace(/\s*\(?Demo\)?$/i,''))}</h2><div class="meta">Demo seit ${esc(fmt(x.date))}${d.dev&&d.dev.length?' · '+esc(d.dev.join(', ')):''}${x.p?' · '+esc(pf(x.p)):''}</div></header>
-    <div class="media">${m.length?'':'<div class="noimg">Keine Bilder bei Steam hinterlegt</div>'}</div>
-    ${m.length>1?`<div class="strip">${m.map((s,i)=>`<button type="button" data-i="${i}" class="${s.k==='v'?'play':''}" aria-label="${s.k==='v'?'Trailer':'Screenshot '+i}"><img src="${esc(s.k==='v'?s.thumb:s.src)}" alt=""></button>`).join('')}</div>`:''}
-    <div class="body">${esc(d.desc||'')}<div class="tags">${x.tags.map(t=>`<button type="button" tabindex="-1">${esc(t)}</button>`).join('')}</div></div>
+    <div class="cm"><div class="media">${m.length?'':'<div class="noimg">Keine Bilder bei Steam hinterlegt</div>'}</div>
+    ${m.length>1?`<div class="strip">${m.map((s,i)=>`<button type="button" data-i="${i}" class="${s.k==='v'?'play':''}" aria-label="${s.k==='v'?'Trailer':'Screenshot '+i}"><img src="${esc(s.k==='v'?s.thumb:s.src)}" alt=""></button>`).join('')}</div>`:''}</div>
+    <div class="ci">
+    <header><h2>${esc(x.title.replace(/\s*\(?Demo\)?$/i,''))}</h2>
+      <div class="genres">${(gen(x).filter(g=>g!=='Indie'&&g!=='Early Access').concat(gen(x).includes('Indie')?['Indie']:[]).slice(0,4)).map(g=>`<span class="gb" style="--g:${gcol(g)}">${esc(g)}</span>`).join('')||'<span class="gb" style="--g:#6b6488">Ohne Genre</span>'}</div>
+      <div class="meta">${d.dev&&d.dev.length?'von '+esc(d.dev.join(', '))+' · ':''}Demo seit ${esc(fmt(x.date))}${x.p?' · '+esc(pf(x.p)):''}</div></header>
+    <div class="body"><p>${esc(d.desc||'Keine Beschreibung bei Steam.')}</p><div class="tags">${x.tags.map(t=>`<span>#${esc(t)}</span>`).join('')}</div></div>
     <div class="acts"><button type="button" class="no" aria-label="Dislike">✕</button><a href="${steam(x.id)}" target="_blank" rel="noopener">Auf Steam</a><button type="button" class="yes" aria-label="Like">♥</button></div>
+    </div>
   </article>`;
 }
 function showMedia(card,i){
