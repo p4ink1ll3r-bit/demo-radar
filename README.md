@@ -5,7 +5,7 @@ Sammelt neue Spiel-Demos auf Steam und zeigt sie auf einer Webseite:
 - **Sammlung:** alle Demos der letzten 3 Monate, filterbar nach Genre/Tag, Monat, Tag und Name
 - **Swipe:** Karten mit Screenshots und Trailer, Like nach rechts, Dislike nach links (Likes werden im Browser gespeichert)
 - **Randomizer:** alle gelikten Games als Titelbilder; der Rahmen springt zufällig durch und bleibt auf einem Game stehen; das gezogene Game wandert automatisch zu „Gespielt“
-- **OBS:** `obs.html?ch=…` als Browserquelle (1920×1080) zeigt Topf und Auslosung live; die Adresse steht im Reiter Auslosung unter „Im Stream zeigen“. Übertragung über ntfy.sh.
+- **OBS:** `obs.html?gist=…&key=…` als Browserquelle (1920×1080) zeigt Topf und Auslosung live. Likes und Ziehungen liegen in einem privaten GitHub-Gist (Schlüssel nur mit Recht „gist“); die Adresse steht im Reiter Auslosung unter „Im Stream zeigen“.
 - **Meine Games:** Listen für Gelikt, Gespielt und Nicht gelikt, Games lassen sich zwischen den Listen verschieben
 
 ## Aktualisierung

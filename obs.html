@@ -59,7 +59,7 @@ h1{font:700 52px/1 "Pixelify Sans",sans-serif;color:var(--cy);margin:26px 0 0;te
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const qs=new URLSearchParams(location.search),ch=qs.get('ch')||'';
+const qs=new URLSearchParams(location.search),GIST=qs.get('gist')||'',KEY=qs.get('key')||'';
 if(qs.get('bg')==='0')document.body.classList.add('clear');
 const all=Object.fromEntries((window.DEMOS||[]).map(([id,title,date,game])=>[id,{id,title,game}]));
 const DET=window.DETAILS||{};
@@ -116,7 +116,7 @@ function handle(raw,live){
   let m;try{m=typeof raw==='string'?JSON.parse(raw):raw}catch(e){return}
   if(!m||!m.t)return;
   const key=m.t+'|'+(m.at||'')+'|'+(m.ids||[]).join(',');
-  if(m.t==='spin'){if(seen.has(key))return;seen.add(key);if(live&&Date.now()-(m.at||0)<20000)spin(m);else render(m.ids.filter((id,i)=>i!==m.end))}
+  if(m.t==='spin'){if(seen.has(key))return;seen.add(key);if(live&&Date.now()-(m.at||0)<45000)spin(m);else render(m.ids.filter((id,i)=>i!==m.end))}
   else if(m.t==='pot'){if(!spinning)render(m.ids)}
   else if(m.t==='close'){if(!spinning){clearTimeout(hideT);$('win').hidden=true}}
 }
@@ -125,18 +125,30 @@ function handle(raw,live){
 try{const v=JSON.parse(localStorage.getItem('dr-votes')||'{}');render(Object.keys(v).filter(id=>v[id]==='y'))}catch(e){render([])}
 if('BroadcastChannel' in window){new BroadcastChannel('demountag').onmessage=e=>handle(e.data,true)}
 addEventListener('storage',e=>{if(e.key==='dr-live'&&e.newValue)handle(e.newValue,true)});
-/* 2) über den Kanal aus der Adresse, geht auch von einem anderen Browser aus */
-if(ch){
-  fetch(`https://ntfy.sh/${encodeURIComponent(ch)}/json?poll=1&since=24h`).then(r=>r.text()).then(t=>{
-    const ms=t.trim().split('\n').filter(Boolean).map(l=>{try{return JSON.parse(l)}catch(e){return null}}).filter(x=>x&&x.event==='message');
-    const last=ms.reverse().map(x=>{try{return JSON.parse(x.message)}catch(e){return null}}).find(m=>m&&(m.t==='pot'||m.t==='spin'));
-    if(last&&!spinning)render(last.t==='spin'?last.ids.filter((id,i)=>i!==last.end):last.ids);
-  }).catch(()=>{});
-  const es=new EventSource(`https://ntfy.sh/${encodeURIComponent(ch)}/sse`);
-  es.onmessage=e=>{try{const x=JSON.parse(e.data);if(x.event==='message')handle(x.message,true)}catch(err){}};
-  es.onopen=()=>{$('status').textContent='● LIVE'};
-  es.onerror=()=>{$('status').textContent='○ VERBINDE …'};
-}else $('status').textContent='OHNE KANAL';
+/* 2) aus dem Online-Speicher (GitHub Gist), geht auch von einem anderen Browser aus */
+if(GIST&&KEY){
+  let etag='',first=true;
+  const potOf=st=>{const v=st['dr-votes']||{};return Object.keys(v).filter(id=>v[id]==='y')};
+  async function poll(){
+    try{
+      const h={'Authorization':'Bearer '+KEY,'Accept':'application/vnd.github+json'};if(etag)h['If-None-Match']=etag;
+      const r=await fetch('https://api.github.com/gists/'+encodeURIComponent(GIST),{headers:h,cache:'no-store'});
+      if(r.status===304){$('status').textContent='● LIVE';return}
+      if(!r.ok){$('status').textContent='⚠ SPEICHER '+r.status;return}
+      etag=r.headers.get('ETag')||'';
+      const g=await r.json(),f=g.files&&g.files['demountag.json'];if(!f)return;
+      const st=JSON.parse(f.truncated?await (await fetch(f.raw_url,{cache:'no-store'})).text():f.content);
+      $('status').textContent='● LIVE';
+      const sp=st.spin;
+      if(sp&&sp.t==='spin'){const key='spin|'+(sp.at||'')+'|'+(sp.ids||[]).join(',');
+        if(first){seen.add(key)}
+        else if(!seen.has(key)){handle(sp,true);return}}
+      if(!spinning)render(potOf(st));
+    }catch(e){$('status').textContent='○ VERBINDE …'}
+    finally{first=false}
+  }
+  poll();setInterval(poll,2500);
+}else $('status').textContent='NUR LOKAL';
 }
 </script>
 </body>
