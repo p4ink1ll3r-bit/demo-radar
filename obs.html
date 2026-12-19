@@ -147,7 +147,7 @@ if(GIST&&KEY){
     }catch(e){$('status').textContent='○ VERBINDE …'}
     finally{first=false}
   }
-  poll();setInterval(poll,2500);
+  poll();setInterval(()=>{if(!document.hidden)poll()},5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
 }else $('status').textContent='NUR LOKAL';
 }
 </script>
