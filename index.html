@@ -10,6 +10,7 @@
 <style>
 :root{color-scheme:dark;--bg:#0e1013;--panel:#171a1f;--line:#262a31;--ink:#eef0f3;--mute:#9aa2ad;--acc:#ff5a36;--acc2:#ffd23f;--yes:#2ecc71;--no:#ff4d6a}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 .band{padding-inline:max(4vw,16px)}
@@ -93,7 +94,32 @@ input{flex:1 1 220px}
 .stamp.n{right:24px;color:var(--no);transform:rotate(14deg)}
 .empty{text-align:center;color:var(--mute);padding:60px 20px}
 .hint{text-align:center;color:var(--mute);font-size:13px;margin-top:10px}
-@media(prefers-reduced-motion:reduce){.card{transition:none}}
+/* Randomizer */
+#rand{padding-bottom:40px}
+.rbtns .go{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700;font-size:20px;padding:0 34px;min-height:56px;border-radius:999px}
+.rbtns .go:disabled{opacity:.5;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:24px}
+.tile{position:relative;border-radius:10px;overflow:hidden;background:var(--panel);border:3px solid transparent;transition:transform .08s,border-color .08s,filter .2s}
+.tile img{display:block;width:100%;aspect-ratio:460/215;object-fit:cover;background:#222}
+.tile span{display:block;padding:6px 10px;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .rm{position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:50%;border:0;background:#000b;color:#fff;cursor:pointer;font-size:16px;opacity:0;transition:opacity .15s}
+.tile:hover .rm,.tile .rm:focus-visible{opacity:1}
+.grid.run .tile{filter:brightness(.45)}
+.grid.run .tile .rm{display:none}
+.grid .tile.hit{filter:none;border-color:var(--acc2);transform:scale(1.06);z-index:1;box-shadow:0 0 0 4px #ffd23f55,0 10px 30px #000a}
+.grid .tile.won{filter:none;border-color:var(--acc2);transform:scale(1.08);z-index:1;animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px #ffd23f33,0 10px 30px #000a}}
+.win{position:fixed;inset:0;z-index:10;background:#000c;display:grid;place-items:center;padding:20px}
+.win .box{background:var(--panel);border:2px solid var(--acc2);border-radius:22px;max-width:640px;width:100%;overflow:hidden;text-align:center;animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+.win img{display:block;width:100%;aspect-ratio:460/215;object-fit:cover}
+.win h2{font:700 clamp(26px,4vw,40px)/1.1 "Chakra Petch",sans-serif;margin:16px 20px 4px}
+.win p{color:var(--mute);margin:0 20px 16px}
+.win .acts{gap:12px;flex-wrap:wrap}
+.win .acts a,.win .acts button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 20px;border-radius:999px;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer;width:auto;height:auto;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.win .acts a{background:var(--acc);border-color:var(--acc);color:#fff}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.rempty{text-align:center;color:var(--mute);padding:60px 20px;grid-column:1/-1}
+@media(prefers-reduced-motion:reduce){.card{transition:none}.tile.won,.win .box{animation:none}}
 </style>
 </head>
 <body>
@@ -101,6 +127,7 @@ input{flex:1 1 220px}
   <strong>Demo <span>Radar</span></strong>
   <button type="button" id="tab-list" aria-selected="true" data-v="list">Sammlung</button>
   <button type="button" id="tab-swipe" aria-selected="false" data-v="swipe">Swipe</button>
+  <button type="button" id="tab-rand" aria-selected="false" data-v="rand">Randomizer</button>
 </div></nav>
 
 <section id="list-view" class="band"><div class="wrap">
@@ -132,6 +159,15 @@ input{flex:1 1 220px}
   <p class="hint"><button class="btn" id="undo" type="button">Letzte Entscheidung zurücknehmen</button> <button class="btn" id="restart" type="button">Von vorn</button></p>
 </div></section>
 
+<section id="rand" class="band" hidden><div class="wrap">
+  <div class="swtop">
+    <div><h1>Randomizer</h1><p class="sub" id="rsub">Alle gelikten Games. Start drücken, der Rahmen springt durch und bleibt auf einem Game stehen.</p></div>
+    <div class="rbtns"><button class="btn go" id="spin" type="button">Start</button></div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="win" id="win" hidden></div>
+</div></section>
+
 <script src="data.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js"></script>
 <script>
@@ -149,12 +185,14 @@ const DET=window.DETAILS||{};
 /* Tabs */
 function show(v){
   for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-selected',b.dataset.v===v);
-  ['list-view','list-bar','list-main'].forEach(i=>$(i).hidden=v!=='list');$('swipe').hidden=v!=='swipe';
-  const h=v==='list'?'#sammlung':'#swipe';if(location.hash!==h)history.replaceState(null,'',h);
+  ['list-view','list-bar','list-main'].forEach(i=>$(i).hidden=v!=='list');$('swipe').hidden=v!=='swipe';$('rand').hidden=v!=='rand';
+  const h=v==='list'?'#sammlung':'#'+v;if(location.hash!==h)history.replaceState(null,'',h);
   if(v==='swipe')deal();
+  if(v==='rand')tiles();
 }
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b)show(b.dataset.v)});
-addEventListener('hashchange',()=>show(location.hash==='#swipe'?'swipe':'list'));
+const fromHash=()=>({'#swipe':'swipe','#randomizer':'rand','#rand':'rand'})[location.hash]||'list';
+addEventListener('hashchange',()=>show(fromHash()));
 
 /* Sammlung */
 let day='',shown=100;
@@ -277,7 +315,50 @@ $('restart').addEventListener('click',()=>{votes={};hist=[];store.set('dr-votes'
   addEventListener('pointerup',e=>{if(sx===null)return;const dx=e.clientX-sx;card.style.transition='';card.style.transform='';sx=null;if(Math.abs(dx)>120)vote(dx>0?'y':'n')});
 }
 
-show(location.hash==='#swipe'?'swipe':'list');
+/* Randomizer */
+let spinning=false;
+const byId=Object.fromEntries(all.map(x=>[x.id,x]));
+const liked=()=>Object.keys(votes).filter(id=>votes[id]==='y'&&byId[id]).map(id=>byId[id]);
+const name=x=>x.title.replace(/\s*\(?Demo\)?$/i,'');
+const head=x=>{const d=DET[x.game||x.id];return d&&d.header||`https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${encodeURIComponent(x.game||x.id)}/header.jpg`};
+function tiles(){
+  if(spinning)return;
+  const l=liked();
+  $('spin').disabled=l.length<2;
+  $('rsub').textContent=l.length?`${l.length} gelikte Games im Topf. Start drücken, der Rahmen springt durch und bleibt auf einem Game stehen.`:'Noch keine Likes. Im Swipe-Reiter Games liken, dann landen sie hier.';
+  $('grid').innerHTML=l.length?l.map(x=>`<div class="tile" data-id="${esc(x.id)}"><img src="${esc(head(x))}" alt=""><span>${esc(name(x))}</span><button type="button" class="rm" aria-label="${esc(name(x))} aus dem Topf nehmen" title="Aus dem Topf nehmen">✕</button></div>`).join(''):'<p class="rempty">Der Topf ist leer.</p>';
+}
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.rm');if(!b||spinning)return;votes[b.closest('.tile').dataset.id]='x';store.set('dr-votes',votes);tiles()});
+$('spin').addEventListener('click',()=>{
+  const ts=[...$('grid').querySelectorAll('.tile')];if(ts.length<2||spinning)return;
+  spinning=true;$('spin').disabled=true;$('grid').classList.add('run');
+  ts.forEach(t=>t.classList.remove('won'));
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let cur=-1,delay=reduce?0:45;
+  const end=Math.floor(Math.random()*ts.length);
+  const step=()=>{
+    let n;do{n=Math.floor(Math.random()*ts.length)}while(n===cur);
+    if(delay>380||reduce)n=end;
+    ts[cur]?.classList.remove('hit');cur=n;ts[cur].classList.add('hit');
+    if(n===end&&(delay>380||reduce))return setTimeout(()=>finish(ts[cur]),reduce?0:700);
+    delay*=delay<120?1.06:1.12;setTimeout(step,delay);
+  };
+  step();
+});
+function finish(t){
+  t.classList.remove('hit');t.classList.add('won');$('grid').classList.remove('run');
+  const x=byId[t.dataset.id],d=DET[x.game||x.id]||{};
+  $('win').innerHTML=`<div class="box" role="dialog" aria-label="Gewinner"><img src="${esc(head(x))}" alt=""><h2>${esc(name(x))}</h2><p>${esc((d.dev||[]).join(', ')||'Wird jetzt gespielt!')}</p>
+    <div class="acts"><a href="${steam(x.id)}" target="_blank" rel="noopener">Demo auf Steam</a><button type="button" id="played">Gespielt, aus dem Topf</button><button type="button" id="again">Schließen</button></div></div>`;
+  $('win').hidden=false;spinning=false;
+}
+$('win').addEventListener('click',e=>{
+  if(e.target.id==='played'){const w=$('grid').querySelector('.tile.won');if(w){votes[w.dataset.id]='x';store.set('dr-votes',votes)}}
+  if(e.target.id==='played'||e.target.id==='again'||e.target===$('win')){$('win').hidden=true;$('spin').disabled=false;if(e.target.id==='played')tiles()}
+});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('win').hidden){$('win').hidden=true;$('spin').disabled=false}});
+
+show(fromHash());
 }
 </script>
 </body>
