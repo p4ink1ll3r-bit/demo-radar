@@ -17,8 +17,8 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-se
 .wrap{max-width:1240px;margin:0 auto}
 nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-block:14px;border-bottom:1px solid var(--line)}
 nav strong{font:700 24px/1 "Chakra Petch",sans-serif;margin-right:auto}
-nav strong span{color:var(--acc)}
-.logo{font-size:30px!important;letter-spacing:.5px}
+.logo{font:700 clamp(34px,5vw,48px)/1 "Chakra Petch",sans-serif!important;letter-spacing:.5px;margin-right:auto}
+.logo span{color:var(--acc);font-style:italic;text-shadow:0 0 18px #ff5a3666;margin-left:1px}
 nav button{font:600 16px Inter,sans-serif;color:var(--mute);background:none;border:1px solid transparent;border-radius:999px;min-height:44px;padding:0 18px;cursor:pointer}
 nav button[aria-selected=true]{color:var(--ink);background:var(--panel);border-color:var(--line)}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
@@ -150,10 +150,10 @@ input{flex:1 1 220px}
 <body>
 <nav class="band"><div class="wrap" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%">
   <strong class="logo">DEMO<span>untag</span></strong>
-  <button type="button" id="tab-list" aria-selected="true" data-v="list">Sammlung</button>
-  <button type="button" id="tab-swipe" aria-selected="false" data-v="swipe">Swipe</button>
-  <button type="button" id="tab-rand" aria-selected="false" data-v="rand">Randomizer</button>
+  <button type="button" id="tab-swipe" aria-selected="true" data-v="swipe">Entdecken</button>
+  <button type="button" id="tab-rand" aria-selected="false" data-v="rand">Auslosung</button>
   <button type="button" id="tab-mine" aria-selected="false" data-v="mine">Meine Games</button>
+  <button type="button" id="tab-list" aria-selected="false" data-v="list">Alle Demos</button>
 </div></nav>
 
 <section id="list-view" class="band"><div class="wrap">
@@ -178,7 +178,7 @@ input{flex:1 1 220px}
 
 <section id="v-swipe" class="band" hidden><div class="wrap">
   <div class="swtop">
-    <div><h1 id="swh">Swipe</h1><p class="sub">Like schiebt die Karte nach rechts, Dislike nach links. Tasten: ← Dislike, → Like.</p></div>
+    <div><h1>Kommt die Demo in den Topf?</h1><p class="sub" id="swh">Like: ab in den Topf für die Auslosung. Dislike: weg damit. Tasten: ← Dislike, → Like.</p></div>
     <div class="score"><div class="y"><b id="nY">0</b><span>Likes</span></div><div class="n"><b id="nN">0</b><span>Dislikes</span></div><div><b id="nL">0</b><span>übrig</span></div></div>
   </div>
   <div class="ctl sf">
@@ -193,7 +193,7 @@ input{flex:1 1 220px}
 
 <section id="v-rand" class="band" hidden><div class="wrap">
   <div class="swtop">
-    <div><h1>Randomizer</h1><p class="sub" id="rsub">Alle gelikten Games. Start drücken, der Rahmen springt durch und bleibt auf einem Game stehen.</p></div>
+    <div><h1>Heute wird gespielt …</h1><p class="sub" id="rsub">Alle gelikten Games. Start drücken, der Rahmen springt durch und bleibt auf einem Game stehen.</p></div>
     <div class="rbtns"><button class="btn go" id="spin" type="button">Start</button></div>
   </div>
   <div class="grid" id="grid"></div>
@@ -231,7 +231,7 @@ function show(v){
   requestAnimationFrame(()=>scrollTo(0,0));
 }
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b)show(b.dataset.v)});
-const fromHash=()=>({'#swipe':'swipe','#randomizer':'rand','#rand':'rand','#mine':'mine'})[location.hash]||'list';
+const fromHash=()=>({'#swipe':'swipe','#randomizer':'rand','#rand':'rand','#mine':'mine','#sammlung':'list','#alle':'list'})[location.hash]||'swipe';
 addEventListener('hashchange',()=>show(fromHash()));
 
 /* Sammlung */
@@ -283,7 +283,7 @@ $('list').addEventListener('click',e=>{const b=e.target.closest('button[data-t]'
 /* Swipe */
 const SM=window.SWIPE_MONTH||'2026-12';const pool=all.filter(x=>x.date.startsWith(SM));
 let votes=store.get('dr-votes',{}),hist=store.get('dr-hist',[]),hls=null;
-$('swh').textContent='Swipe: Demos aus '+['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'][+SM.slice(5)-1]+' '+SM.slice(0,4);
+$('swh').textContent='Neue Demos aus '+['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'][+SM.slice(5)-1]+' '+SM.slice(0,4)+'. Like: ab in den Topf für die Auslosung. Dislike: weg damit. Tasten: ← Dislike, → Like.';
 const gen=x=>(DET[x.game||x.id]||{}).genres||[];
 const sf=store.get('dr-swipe-filter',{});
 const fits=x=>(!$('sg').value||gen(x).includes($('sg').value))&&(!$('st').value||x.tags.includes($('st').value));
@@ -384,7 +384,7 @@ function tiles(){
   if(spinning)return;
   const l=liked();
   $('spin').disabled=l.length<2;
-  $('rsub').textContent=l.length?`${l.length} gelikte Games im Topf. Start drücken, der Rahmen springt durch und bleibt auf einem Game stehen.`:'Noch keine Likes. Im Swipe-Reiter Games liken, dann landen sie hier.';
+  $('rsub').textContent=l.length?`${l.length} Games im Topf. Start drücken und schauen, wo der Rahmen stehen bleibt.`:'Der Topf ist noch leer. Unter „Entdecken“ Games liken, dann landen sie hier.';
   $('grid').innerHTML=l.length?l.map(x=>`<div class="tile" data-id="${esc(x.id)}"><img src="${esc(head(x))}" alt=""><span>${esc(name(x))}</span><button type="button" class="rm" aria-label="${esc(name(x))} aus dem Topf nehmen" title="Aus dem Topf nehmen">✕</button></div>`).join(''):'<p class="rempty">Der Topf ist leer.</p>';
 }
 $('grid').addEventListener('click',e=>{const b=e.target.closest('.rm');if(!b||spinning)return;votes[b.closest('.tile').dataset.id]='x';store.set('dr-votes',votes);tiles()});
@@ -421,7 +421,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('win').hidden)closeWin()}
 
 /* Meine Games */
 function mine(){
-  const groups=[['y','Gelikt, im Topf','Sind im Randomizer.'],['x','Gespielt','Wurden schon gezogen.'],['n','Nicht gelikt','Beim Swipen aussortiert.']];
+  const groups=[['y','Gelikt, im Topf','Warten auf die Auslosung.'],['x','Gespielt','Wurden schon gezogen.'],['n','Nicht gelikt','Unter „Entdecken“ aussortiert.']];
   const btn={y:[['n','Doch nicht']],x:[['y','Zurück in den Topf']],n:[['y','Doch liken']]};
   $('mine-body').innerHTML=groups.map(([k,h,sub])=>{
     let l=Object.keys(votes).filter(id=>votes[id]===k&&byId[id]).map(id=>byId[id]);
