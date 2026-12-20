@@ -48,6 +48,42 @@ h1{font-weight:800;font-size:28px;margin:0 0 6px}.lead{color:var(--mute);margin:
 .v6 .or{color:var(--o)}.v6 .t{color:var(--mute);font-weight:600}
 .light.v3 .r2{mix-blend-mode:multiply}
 .light .cal{background:#fff;color:#111;border:2px solid #1c1c1f;box-shadow:0 10px 30px #0002}
+/* 7 Kreuzworträtsel */
+.xw{display:grid;grid-template-columns:repeat(4,58px);grid-auto-rows:58px;gap:5px}
+.xw b{display:flex;align-items:center;justify-content:center;font:900 34px/1 Inter;border-radius:9px;background:var(--w);color:#111;box-shadow:0 4px 0 #0005}
+.xw b.o{background:var(--o);color:#fff}.xw b.x{background:linear-gradient(135deg,var(--w) 50%,var(--o) 50%);color:#111}
+.xw b.s{background:none;box-shadow:none;color:var(--mute);font-weight:700;font-size:30px;justify-content:flex-start;padding-left:6px}
+.xw i{display:block}
+.light .xw b{background:#1c1c1f;color:#fff}.light .xw b.o{background:var(--o)}.light .xw b.x{background:linear-gradient(135deg,#1c1c1f 50%,var(--o) 50%);color:#fff}
+/* 8 Treppe */
+.v8 .L span{display:inline-block}.v8 .a1{transform:translateY(-22px)}.v8 .a2{transform:translateY(0)}.v8 .a3{transform:translateY(22px);color:var(--o)}.v8 .a4{transform:translateY(22px);color:var(--mute);font-weight:600}
+.v8 .a2{background:linear-gradient(180deg,var(--w) 50%,var(--o) 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* 9 Versatz */
+.v9 .L span{position:relative}
+.v9 .de,.v9 .mo{text-shadow:-5px -4px 0 #7c8cff}
+.v9 .mo,.v9 .un{color:var(--w)}
+.v9 .un{text-shadow:5px 4px 0 var(--o)}
+.v9 .mo{text-shadow:-5px -4px 0 #7c8cff,5px 4px 0 var(--o)}
+.v9 .t{color:var(--mute);font-weight:600;text-shadow:none}
+/* 10 Play-O */
+.v10 .pl{display:inline-flex;align-items:center;justify-content:center;width:.78em;height:.78em;border-radius:50%;background:var(--o);margin:0 .03em;transform:translateY(-.02em)}
+.v10 .pl svg{width:.32em;height:.36em;margin-left:.06em}
+.v10 .ul{position:relative}.v10 .ul::after{content:"";position:absolute;left:-.4em;right:0;bottom:-.14em;height:.08em;border-radius:9px;background:var(--o)}
+.v10 .t{color:var(--mute);font-weight:600}
+/* 11 Textmarker */
+.v11 .L{padding:10px 0}
+.v11 .ring{position:absolute;left:-18px;top:-14px;width:calc(var(--demo) + 34px);height:calc(100% + 28px)}
+.v11 .hl{position:absolute;left:calc(var(--de) - 4px);width:calc(var(--moun) + 8px);bottom:6px;height:42%;background:var(--o);opacity:.85;transform:skew(-8deg) rotate(-1.5deg);border-radius:6px;z-index:0}
+.v11 .L>span{position:relative;z-index:1}.v11 .t{color:var(--mute);font-weight:600}
+/* 12 Stempel */
+.stamp{width:210px;height:210px;position:relative;flex:none}
+.stamp svg{position:absolute;inset:0;width:100%;height:100%;animation:rot 24s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.stamp .c{position:absolute;inset:44px;border-radius:50%;background:var(--o);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#111;font:900 34px/1 Inter;letter-spacing:-.04em}
+.stamp .c small{font:700 20px/1 Inter;letter-spacing:.02em;margin-top:2px}
+.v12 .stage{gap:34px}.v12 .L{font-size:60px}.v12 .mo{color:var(--o)}.v12 .t{color:var(--mute);font-weight:600}
+h2.more{font-weight:800;font-size:24px;margin:46px 0 18px}
+.light .xw b.s{background:none!important;color:#8a8990!important;box-shadow:none}
 .light .t{color:#8a8990!important}
 </style></head><body>
 <h1>Logo-Ideen: DEMO und MOUN gleichzeitig zeigen</h1>
@@ -59,6 +95,12 @@ h1{font-weight:800;font-size:28px;margin:0 0 6px}.lead{color:var(--mute);margin:
 <template id="t4"><div class="stage"><div class="cal"><div class="top"><i></i><i></i></div><div class="mid">MO<svg viewBox="0 0 26 30"><path d="M2 2v26l22-13z" fill="#ff7a1a"/></svg></div></div><div class="L"><span>DE</span><span class="mo">MO</span><span>UN</span><span class="t">tag</span></div></div></template>
 <template id="t5"><div class="stage"><div class="L"><span>DE</span><span class="mo">MO</span><span class="moun">UN</span><span class="t">tag</span></div></div></template>
 <template id="t6"><div class="stage"><div class="stk"><span>DE</span><span>MO</span><span class="g">UN</span><span class="g">DE</span><span class="or">MO</span><span class="or">UN<span class="t">tag</span></span></div></div></template>
+<template id="t7"><div class="stage"><div class="xw"><b>D</b><b>E</b><b class="x">M</b><b>O</b><i></i><i></i><b class="o">O</b><i></i><i></i><i></i><b class="o">U</b><i></i><i></i><i></i><b class="o">N</b><b class="s">tag</b></div></div></template>
+<template id="t8"><div class="stage"><div class="L"><span class="a1">DE</span><span class="a2">MO</span><span class="a3">UN</span><span class="a4">tag</span></div></div></template>
+<template id="t9"><div class="stage"><div class="L"><span class="de">DE</span><span class="mo">MO</span><span class="un">UN</span><span class="t">tag</span></div></div></template>
+<template id="t10"><div class="stage"><div class="L"><span>DEM</span><span class="pl"><svg viewBox="0 0 10 12"><path d="M0 0v12l10-6z" fill="#fff"/></svg></span><span class="ul">UN</span><span class="t">tag</span></div></div></template>
+<template id="t11"><div class="stage"><div class="L"><svg class="ring" viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M6 22C4 8 40 3 70 4s30 10 26 20-40 13-66 12S2 30 10 14" fill="none" stroke="currentColor" stroke-width="1.4" vector-effect="non-scaling-stroke" style="stroke-width:4px"/></svg><i class="hl"></i><span class="m">DE</span><span class="m">MO</span><span class="m">UN</span><span class="t">tag</span></div></div></template>
+<template id="t12"><div class="stage"><div class="stamp"><svg viewBox="0 0 200 200"><defs><path id="cp" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0"/></defs><text font-family="Inter" font-weight="800" font-size="19" letter-spacing="5" fill="currentColor"><textPath href="#cp" textLength="496" lengthAdjust="spacing">DEMO · DEMO · DEMO · DEMO · </textPath></text></svg><div class="c">MOUN<small>tag</small></div></div><div class="L"><span>DE</span><span class="mo">MOUN</span><span class="t">tag</span></div></div></template>
 <script>
 const D=[
  [1,'1 · Doppelstrich','Weißer Balken über <b>DEMO</b>, oranger Balken unter <b>MOUN</b>. Wo sie sich überlappen, steckt das MO.'],
@@ -68,8 +110,19 @@ const D=[
  [5,'5 · Füllung und Kontur','<b>DEMO</b> massiv, <b>UN</b> nur als orange Kontur, das MO halb orange gefüllt. Wirkt verspielt, eher wie Gaming.'],
  [6,'6 · Zwei Zeilen','Oben <b>DEMO</b>, darunter versetzt <b>MOUNtag</b>, die MOs stehen genau übereinander. Liest sich wie ein Kreuzworträtsel.'],
 ];
+const D2=[
+ [7,'7 · Kreuzworträtsel','Spielsteine wie beim Kreuzworträtsel: <b>DEMO</b> waagrecht, <b>MOUN</b> senkrecht, beide treffen sich im M. Super als Icon.'],
+ [8,'8 · Treppe','Die Silben steigen ab: DE oben, MO in der Mitte, UN unten. Man liest DEMO nach oben und MOUN nach unten.'],
+ [9,'9 · Doppelschatten','<b>DEMO</b> wirft einen blauen Schatten nach oben links, <b>MOUN</b> einen orangen nach unten rechts. Das MO hat beide.'],
+ [10,'10 · Play-O','Das O ist ein oranger Play-Knopf. Es gehört zu DEMO und MOUN zugleich, die orange Linie verbindet es mit UN.'],
+ [11,'11 · Textmarker','Handgezeichneter Kreis um <b>DEMO</b>, Textmarker-Strich unter <b>MOUN</b>. Wirkt locker, wie von Hand markiert.'],
+ [12,'12 · Drehender Stempel','Runder Button: außen dreht sich „DEMO · DEMO“, innen steht MOUNtag. Schön als Overlay-Ecke oder Profilbild.'],
+];
 const g=document.getElementById('g');
 D.forEach(([n,t,txt])=>['','light'].forEach(l=>{const v=document.createElement('div');v.className=`v v${n} ${l}`;v.innerHTML=`<span class="n">${t}${l?' · hell':''}</span>`;v.appendChild(document.getElementById('t'+n).content.cloneNode(true));if(!l){const p=document.createElement('p');p.innerHTML=txt;v.appendChild(p)}else{const p=document.createElement('p');p.textContent=' ';v.appendChild(p)}g.appendChild(v)}));
-document.fonts.ready.then(()=>document.querySelectorAll('.v1 .L,.v3 .L').forEach(L=>{const m=[...L.querySelectorAll('.m')].map(s=>s.offsetWidth);L.style.setProperty('--de',m[0]+'px');L.style.setProperty('--demo',m[0]+m[1]+'px');L.style.setProperty('--moun',m[1]+m[2]+'px')}));
+const h=document.createElement('h2');h.className='more';h.textContent='Noch mehr Ideen';document.body.insertBefore(h,null);const g2=document.createElement('div');g2.className='grid';document.body.appendChild(g2);
+D2.forEach(([n,t,txt])=>['','light'].forEach(l=>{const v=document.createElement('div');v.className=`v v${n} ${l}`;v.innerHTML=`<span class="n">${t}${l?' · hell':''}</span>`;v.appendChild(document.getElementById('t'+n).content.cloneNode(true));const p=document.createElement('p');if(!l)p.innerHTML=txt;else p.textContent=' ';v.appendChild(p);g2.appendChild(v)}));
+document.querySelectorAll('.v12.light .stamp svg text').forEach(t=>t.closest('.stamp').style.color='#1c1c1f');
+document.fonts.ready.then(()=>document.querySelectorAll('.v1 .L,.v3 .L,.v11 .L').forEach(L=>{const m=[...L.querySelectorAll('.m')].map(s=>s.offsetWidth);L.style.setProperty('--de',m[0]+'px');L.style.setProperty('--demo',m[0]+m[1]+'px');L.style.setProperty('--moun',m[1]+m[2]+'px')}));
 document.querySelectorAll('.light').forEach(v=>v.style.setProperty('--w','#1c1c1f'));
 </script></body></html>
