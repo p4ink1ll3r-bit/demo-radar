@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DEMOuntag</title>
+<title>DEMOUNTAG</title>
 <meta name="description" content="Neue Steam-Demos sammeln, filtern und im Swipe-Modus bewerten.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Press+Start+2P&family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#08070f;--panel:#14121f;--line:#2a2540;--ink:#f2efff;--mute:#a29cbf;--acc:#ff2e88;--acc2:#ffe14d;--cy:#22e4ff;--yes:#2ecc71;--no:#ff4d6a}
 *{box-sizing:border-box;min-width:0}
@@ -296,11 +296,14 @@ select:hover,input:hover,.btn:hover{border-color:var(--cy)}
 .obsrow{display:flex;gap:8px}.obsrow input{flex:1;font-size:14px}
 @media(prefers-reduced-motion:reduce){body::before,.logo,.logo .cur,.coin,.card.top,.pop,.win .box,.wl,.deck.shake{animation:none!important}}
 </style>
+<link rel="stylesheet" href="theme/neutral.css">
+<style>:root{color-scheme:dark;--bg:#0e0f13;--panel:#16181e;--line:#262a33;--ink:#eceef2;--ink2:#c3c7d0;--mute:#8a909c;--acc:#ff7a1a;--acc2:#ff7a1a;--cy:#ff7a1a;--orange:#ff7a1a;--yes:#3ccf7c;--no:#f2555a;--on-acc:#fff;--on-ink:#0e0f13;--hover:#ffffff0d;--shadow:#00000080;--r:14px;--rp:999px;--f:'Inter',sans-serif;--fh:'Inter',sans-serif}
+h1{font-weight:900!important;letter-spacing:-.03em!important}
+.logo{margin:30px 0 22px!important}</style>
 </head>
 <body>
 <nav class="band"><div class="wrap" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%">
-  <strong class="logo"><b>DEMO</b><span>untag</span><i class="cur"></i></strong>
-  <div class="coin">INSERT COIN</div>
+  <strong class="logo" aria-label="DEMOUNTAG"><b class="lg">DE</b><b class="lg o">MO</b><b class="o">UN</b><b>TAG</b><small class="lsub"><b>DEMO</b> + <i>MONTAG</i></small></strong>
   <button type="button" id="tab-swipe" aria-selected="true" data-v="swipe">Entdecken</button>
   <button type="button" id="tab-rand" aria-selected="false" data-v="rand">Auslosung</button>
   <button type="button" id="tab-mine" aria-selected="false" data-v="mine">Meine Games</button>
@@ -345,7 +348,7 @@ select:hover,input:hover,.btn:hover{border-color:var(--cy)}
 <section id="v-rand" class="band" hidden><div class="wrap">
   <div class="swtop">
     <div><h1>Heute wird gespielt …</h1><p class="sub" id="rsub">Alle gelikten Games. Start drücken, der Rahmen springt durch und bleibt auf einem Game stehen.</p></div>
-    <div class="rbtns"><button class="btn go" id="spin" type="button">PRESS START</button><button class="snd" id="snd" type="button" aria-pressed="true" title="Sound an/aus">♪ SOUND AN</button></div>
+    <div class="rbtns"><button class="btn go" id="spin" type="button">AUSLOSEN</button><button class="snd" id="snd" type="button" aria-pressed="true" title="Sound an/aus">♪ SOUND AN</button></div>
   </div>
   <div class="grid" id="grid"></div>
   <details class="obs" open><summary>Im Stream zeigen (OBS)</summary>
@@ -624,7 +627,7 @@ function finish(t){
   const x=byId[t.dataset.id],d=DET[x.game||x.id]||{};
   votes[x.id]='x';played[x.id]=today();store.set('dr-votes',votes);store.set('dr-played',played);
   tune([523,659,784,1047,784,1047,1319],.11);
-  const conf=matchMedia('(prefers-reduced-motion: reduce)').matches?'':Array.from({length:60},(_,i)=>`<i style="--x:${Math.random()*100}vw;--d:${(Math.random()*1.5+1.2).toFixed(2)}s;--w:${(Math.random()*.6).toFixed(2)}s;--c:${['#ff2e88','#22e4ff','#ffe14d','#2ecc71'][i%4]}"></i>`).join('');
+  const conf=matchMedia('(prefers-reduced-motion: reduce)').matches?'':Array.from({length:60},(_,i)=>`<i style="--x:${Math.random()*100}vw;--d:${(Math.random()*1.5+1.2).toFixed(2)}s;--w:${(Math.random()*.6).toFixed(2)}s;--c:${['#ff7a1a','#ffffff','#ffb36b','#3ccf7c'][i%4]}"></i>`).join('');
   $('win').innerHTML=`<div class="conf">${conf}</div><div class="box" role="dialog" aria-label="Gewinner"><div class="wl">★ WINNER ★</div><img src="${esc(head(x))}" alt=""><h2>${esc(name(x))}</h2><p>${esc((d.dev||[]).join(', ')||'Wird jetzt gespielt!')}</p>
     <div class="acts"><a href="${steam(x.id)}" target="_blank" rel="noopener">Demo auf Steam</a><button type="button" id="back" data-id="${esc(x.id)}">Doch zurück in den Topf</button><button type="button" id="again">Weiter</button></div></div>`;
   $('win').hidden=false;spinning=false;
