@@ -72,3 +72,6 @@ select:hover,input:hover,.btn:hover,.snd:hover{border-color:var(--mute)!importan
 .obs{border-radius:var(--r)!important;border:1px solid var(--line)!important;background:var(--panel)!important}
 .obs summary{font:600 15px var(--f)!important;color:var(--ink)!important}
 .obs code{color:var(--acc)!important}
+/* Logo: DE + MOUN (größer, orange) + tag */
+.logo span{color:var(--ink)!important;font-weight:800!important}
+.logo .moun{font:inherit!important;font-style:normal!important;font-weight:800!important;font-size:1.32em!important;color:var(--orange,#ff7a1a)!important;letter-spacing:-.04em!important;margin:0 .02em}
