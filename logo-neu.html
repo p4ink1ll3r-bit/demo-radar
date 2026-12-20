@@ -33,8 +33,8 @@ h1{font-weight:800;font-size:28px;margin:0 0 8px}.lead{color:var(--mute);margin:
 .v5 .mode{font-size:13px;font-weight:700;letter-spacing:.15em;color:var(--mute);text-align:center;height:18px}
 /* 6 Zwei Zeilen Wortspiel */
 .v6 .wrap{text-align:center}
-.v6 .top{font:900 96px/1 Inter;letter-spacing:-.04em}
-.v6 .top .or{color:var(--o)}
+.v6 .top{font:900 76px/1 Inter;letter-spacing:-.04em}
+.v6 .top{display:inline-flex;align-items:baseline}.v6 .top .or{color:var(--o)}.v6 .top .big{font-size:1.3em}
 .v6 .sub{font:600 22px/1 Inter;letter-spacing:.45em;color:var(--mute);margin-top:10px;padding-left:.45em}
 .v6 .sub b{color:var(--w);font-weight:800}.v6 .sub i{font-style:normal;color:var(--o);font-weight:800}
 </style></head><body>
@@ -49,7 +49,7 @@ const V=[
  ['3 · Gefüllt + Orange','v3',W(['','or','ol or','ol']),'<b>DEMO</b> ist gefüllt, der Rest nur Umriss. <b>MOUN</b> ist orange. Sieht gut aus als Overlay.'],
  ['4 · Etikett + Orange','v4',`<span class="lab"><span>DE</span><span class="or">MO</span></span><span class="rest"><span class="or">UN</span><span class="g">TAG</span></span>`,'<b>DEMO</b> steht auf einem Etikett, <b>MOUN</b> ist orange, auch auf dem Etikett. Wirkt wie ein Sticker.'],
  ['5 · Abwechselnd (animiert)','v5',W(['d','m','u','t']),'Die Wörter leuchten im Wechsel auf: erst <b>DEMO</b> weiß, dann <b>MOUN</b> orange, dann alles. Auf der Webseite und im Stream läuft das ständig.'],
- ['6 · Wortspiel unten','v6',`<div class="wrap"><div class="top">DE<span class="or">MOUN</span>TAG</div><div class="sub"><b>DEMO</b> + <i>MONTAG</i></div></div>`,'Oben das ganze Wort mit MOUN in Orange, darunter klein die Auflösung „DEMO + MONTAG“. Erklärt den Witz direkt mit.'],
+ ['6 · Wortspiel unten','v6',`<div class="wrap"><div class="top"><span class="big">DE</span><span class="big or">MO</span><span class="or">UN</span>TAG</div><div class="sub"><b>DEMO</b> + <i>MONTAG</i></div></div>`,'Oben das ganze Wort, DEMO größer, MOUN in Orange, darunter klein die Auflösung „DEMO + MONTAG“. Erklärt den Witz direkt mit.'],
 ];
 const g=document.getElementById('g');
 V.forEach(([n,c,html,txt])=>['','light'].forEach(l=>{const v=document.createElement('div');v.className=`v ${c} ${l}`;v.innerHTML=`<span class="n">${n}${l?' · hell':''}</span><div class="stage">${c==='v6'?html:`<div class="L">${html}</div>`}</div>${c==='v5'?'<div class="mode"></div>':''}<p>${l?'&nbsp;':txt}</p>`;g.appendChild(v)}));
