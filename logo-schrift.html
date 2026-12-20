@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>DEMOuntag – Schreibschrift-Logos</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=Pacifico&family=Yellowtail&family=Kaushan+Script&family=Dancing+Script:wght@700&family=Lobster&display=swap" rel="stylesheet">
+<style>
+:root{--o:#ff7a1a;--w:#eceef2;--bg:#0e0f13;--mute:#8a909c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--w);font-family:Inter,sans-serif;padding:40px 60px}
+h1{font-weight:800;font-size:28px;margin:0 0 6px}.lead{color:var(--mute);margin:0 0 30px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.v{background:#16181e;border:1px solid #262a33;border-radius:16px;padding:30px 34px 22px;display:flex;flex-direction:column;gap:18px;min-height:240px}
+.v.light{background:#f5f4f0;color:#1c1c1f;border-color:#e3e1da;--w:#1c1c1f}
+.stage{flex:1;display:flex;align-items:center;justify-content:center}
+.n{font-size:13px;font-weight:700;letter-spacing:.2em;color:var(--o)}
+.v p{margin:0;color:var(--mute);font-size:15px}
+.L{display:inline-flex;align-items:baseline;white-space:nowrap;font-size:84px;line-height:1.25;color:var(--w)}
+.s{font-family:Inter;font-weight:900;letter-spacing:-.04em}
+.sc{font-family:var(--sf);color:var(--o);font-weight:var(--sw,400);font-size:var(--ss,1.15em);letter-spacing:0;padding-right:.05em}
+.t{font-family:Inter;font-weight:600;color:var(--mute);letter-spacing:-.03em}
+.light .t{color:#8a8990}
+/* Übergang: Buchstabe aus beiden Schriften übereinander, eine blendet aus, die andere ein */
+.x{position:relative;display:inline-block}
+.x .a{font-family:Inter;font-weight:900;letter-spacing:-.04em;-webkit-mask-image:linear-gradient(100deg,#000 20%,transparent 80%);mask-image:linear-gradient(100deg,#000 20%,transparent 80%)}
+.x .b{position:absolute;left:0;bottom:0;font-family:var(--sf);font-weight:var(--sw,400);font-size:var(--ss,1.15em);color:var(--mix);-webkit-mask-image:linear-gradient(100deg,transparent 25%,#000 75%);mask-image:linear-gradient(100deg,transparent 25%,#000 75%)}
+/* Variante Schräglage: D gerade, E kippt */
+.k{display:inline-block}
+.k1{transform:skewX(-14deg);font-style:italic;margin-right:.06em}.k2{transform:skewX(-16deg)}
+.grad{background:linear-gradient(90deg,var(--w) 0 30%,var(--o) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+</style></head><body>
+<h1>MOUN in Schreibschrift, DE als Übergang</h1>
+<p class="lead">D steht gerade, das E kippt schon und färbt sich und geht so in die Schreibschrift über, MOUN ist geschwungen und orange, tag wieder normal.</p>
+<div class="grid" id="g"></div>
+<script>
+const V=[
+ ['A · Yellowtail','Yellowtail',400,'1.3em','Wie ein Retro-Autoschriftzug, sehr flüssig. Passt gut zu Gaming.'],
+ ['B · Kaushan Script','Kaushan Script',400,'1.1em','Pinselschrift, dynamisch und kräftig. Fällt im Stream am meisten auf.'],
+ ['C · Lobster','Lobster',400,'1.05em','Dick und geschwungen, bleibt auch klein gut lesbar (z. B. im OBS-Overlay).'],
+ ['D · Pacifico','Pacifico',400,'1.0em','Rund und freundlich. Wirkt am verspieltesten.'],
+ ['E · Dancing Script','Dancing Script',700,'1.2em','Elegante Handschrift, am ruhigsten von allen.'],
+];
+const g=document.getElementById('g');
+V.forEach(([name,f,w,ss,txt])=>['','light'].forEach(l=>{
+  const v=document.createElement('div');v.className='v '+l;v.style.setProperty('--sf',`'${f}'`);v.style.setProperty('--sw',w);v.style.setProperty('--ss',ss);
+  const de=`<span class="s">D</span><span class="s k k1" style="color:color-mix(in srgb,var(--w) 75%,var(--o))">E</span>`;
+  v.innerHTML=`<span class="n">${name}${l?' · hell':''}</span><div class="stage"><div class="L">${de}<span class="sc">MOUN</span><span class="t">tag</span></div></div><p>${l?'&nbsp;':txt}</p>`;
+  g.appendChild(v)}));
+</script></body></html>
