@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>DEMOuntag – Logo-Ideen</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--o:#ff7a1a;--w:#eceef2;--bg:#0e0f13;--mute:#8a909c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--w);font-family:Inter,sans-serif;padding:40px 60px}
+h1{font-weight:800;font-size:28px;margin:0 0 6px}.lead{color:var(--mute);margin:0 0 30px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.v{background:#16181e;border:1px solid #262a33;border-radius:16px;padding:34px 34px 22px;display:flex;flex-direction:column;gap:22px;min-height:250px}
+.v.light{background:#f5f4f0;color:#1c1c1f;border-color:#e3e1da}
+.v .stage{flex:1;display:flex;align-items:center;justify-content:center}
+.v p{margin:0;color:var(--mute);font-size:15px}.v p b{color:inherit}
+.v.light p{color:#6b6a70}
+.L{font:900 78px/1 Inter,sans-serif;letter-spacing:-.045em;display:inline-flex;align-items:baseline;position:relative;white-space:nowrap}
+.n{font-size:13px;font-weight:700;letter-spacing:.2em;color:var(--o)}
+/* 1 Klammern */
+.v1 .L{padding:22px 0}
+.v1 .a,.v1 .b{position:absolute;height:7px;border-radius:4px}
+.v1 .a{top:0;left:0;width:var(--demo);background:var(--w)}
+.v1 .b{bottom:0;left:var(--de);width:var(--moun);background:var(--o)}
+.v1 .t{color:var(--mute);font-weight:600}
+/* 2 Überblendung */
+.v2 .mo{background:linear-gradient(115deg,var(--w) 0 47%,var(--o) 53%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.v2 .un{color:var(--o)}.v2 .t{color:var(--mute);font-weight:600}
+/* 3 Zwei Rahmen */
+.v3 .L{padding:16px 0}
+.v3 .r1,.v3 .r2{position:absolute;top:2px;bottom:2px;border-radius:18px}
+.v3 .r1{left:-14px;width:calc(var(--demo) + 22px);border:4px solid var(--w)}
+.v3 .r2{left:calc(var(--de) - 8px);width:calc(var(--moun) + 22px);background:var(--o);mix-blend-mode:screen;opacity:.9;top:12px;bottom:-8px}
+.v3 .L>span{position:relative;z-index:1}
+.v3 .moun{color:#111}.v3 .t{margin-left:18px;color:var(--mute);font-weight:600}
+/* 4 Kalenderblatt */
+.cal{width:118px;height:130px;border-radius:18px;background:var(--w);color:#111;display:flex;flex-direction:column;overflow:hidden;margin-right:26px;box-shadow:0 14px 40px #0008;flex:none}
+.cal .top{background:var(--o);height:34px;display:flex;align-items:center;justify-content:center;gap:26px}
+.cal .top i{width:10px;height:10px;border-radius:50%;background:#0006}
+.cal .mid{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;font:900 46px/1 Inter;letter-spacing:-.04em}
+.cal .mid svg{width:26px;height:30px}
+.v4 .L{font-size:66px}.v4 .mo{color:var(--o)}.v4 .t{color:var(--mute);font-weight:600}
+/* 5 Kontur */
+.v5 .moun{color:transparent;-webkit-text-stroke:3px var(--o);position:relative}
+.v5 .mo{position:relative}
+.v5 .mo::after{content:"MO";position:absolute;left:0;top:0;color:var(--o);clip-path:polygon(0 55%,100% 55%,100% 100%,0 100%)}
+.v5 .t{color:var(--mute);font-weight:600}
+/* 6 Zwei Zeilen */
+.v6 .stk{display:grid;grid-template-columns:auto auto auto;font:900 72px/.95 Inter;letter-spacing:-.045em}
+.v6 .stk span{padding:0}
+.v6 .g{color:transparent}
+.v6 .or{color:var(--o)}.v6 .t{color:var(--mute);font-weight:600}
+.light.v3 .r2{mix-blend-mode:multiply}
+.light .cal{background:#fff;color:#111;border:2px solid #1c1c1f;box-shadow:0 10px 30px #0002}
+.light .t{color:#8a8990!important}
+</style></head><body>
+<h1>Logo-Ideen: DEMO und MOUN gleichzeitig zeigen</h1>
+<p class="lead">Beide Wörter teilen sich das „MO“. Jede Idee löst das anders. Unten jeweils dunkel und hell.</p>
+<div class="grid" id="g"></div>
+<template id="t1"><div class="stage"><div class="L"><i class="a"></i><i class="b"></i><span class="m">DE</span><span class="m">MO</span><span class="m">UN</span><span class="t">tag</span></div></div></template>
+<template id="t2"><div class="stage"><div class="L"><span>DE</span><span class="mo">MO</span><span class="un">UN</span><span class="t">tag</span></div></div></template>
+<template id="t3"><div class="stage"><div class="L"><i class="r1"></i><i class="r2"></i><span class="m">DE</span><span class="m moun">MO</span><span class="m moun">UN</span><span class="t">tag</span></div></div></template>
+<template id="t4"><div class="stage"><div class="cal"><div class="top"><i></i><i></i></div><div class="mid">MO<svg viewBox="0 0 26 30"><path d="M2 2v26l22-13z" fill="#ff7a1a"/></svg></div></div><div class="L"><span>DE</span><span class="mo">MO</span><span>UN</span><span class="t">tag</span></div></div></template>
+<template id="t5"><div class="stage"><div class="L"><span>DE</span><span class="mo">MO</span><span class="moun">UN</span><span class="t">tag</span></div></div></template>
+<template id="t6"><div class="stage"><div class="stk"><span>DE</span><span>MO</span><span class="g">UN</span><span class="g">DE</span><span class="or">MO</span><span class="or">UN<span class="t">tag</span></span></div></div></template>
+<script>
+const D=[
+ [1,'1 · Doppelstrich','Weißer Balken über <b>DEMO</b>, oranger Balken unter <b>MOUN</b>. Wo sie sich überlappen, steckt das MO.'],
+ [2,'2 · Farbverlauf','Das MO ist schräg geteilt: halb weiß (gehört zu DEMO), halb orange (gehört zu MOUN). Sehr ruhig, wirkt wie ein Markenlogo.'],
+ [3,'3 · Zwei Rahmen','Weißer Rahmen um <b>DEMO</b>, orange Fläche hinter <b>MOUN</b>. Die Überlappung zeigt, dass beide das MO teilen.'],
+ [4,'4 · Kalenderblatt','Ein Icon als Kalenderblatt „MO“ für Montag mit Play-Knopf für Demo. Taugt auch als Profilbild oder Stream-Overlay.'],
+ [5,'5 · Füllung und Kontur','<b>DEMO</b> massiv, <b>UN</b> nur als orange Kontur, das MO halb orange gefüllt. Wirkt verspielt, eher wie Gaming.'],
+ [6,'6 · Zwei Zeilen','Oben <b>DEMO</b>, darunter versetzt <b>MOUNtag</b>, die MOs stehen genau übereinander. Liest sich wie ein Kreuzworträtsel.'],
+];
+const g=document.getElementById('g');
+D.forEach(([n,t,txt])=>['','light'].forEach(l=>{const v=document.createElement('div');v.className=`v v${n} ${l}`;v.innerHTML=`<span class="n">${t}${l?' · hell':''}</span>`;v.appendChild(document.getElementById('t'+n).content.cloneNode(true));if(!l){const p=document.createElement('p');p.innerHTML=txt;v.appendChild(p)}else{const p=document.createElement('p');p.textContent=' ';v.appendChild(p)}g.appendChild(v)}));
+document.fonts.ready.then(()=>document.querySelectorAll('.v1 .L,.v3 .L').forEach(L=>{const m=[...L.querySelectorAll('.m')].map(s=>s.offsetWidth);L.style.setProperty('--de',m[0]+'px');L.style.setProperty('--demo',m[0]+m[1]+'px');L.style.setProperty('--moun',m[1]+m[2]+'px')}));
+document.querySelectorAll('.light').forEach(v=>v.style.setProperty('--w','#1c1c1f'));
+</script></body></html>
