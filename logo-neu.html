@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>DEMOUNTAG – neue Logo-Ansätze</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--o:#ff7a1a;--w:#eceef2;--bg:#0e0f13;--mute:#8a909c;--dim:#4a4f5a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--w);font-family:Inter,sans-serif;padding:40px 60px}
+h1{font-weight:800;font-size:28px;margin:0 0 8px}.lead{color:var(--mute);margin:0 0 30px;max-width:95ch;line-height:1.5}.lead b{color:var(--w)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.v{background:#16181e;border:1px solid #262a33;border-radius:16px;padding:30px 34px 22px;display:flex;flex-direction:column;gap:18px;min-height:250px}
+.v.light{background:#f5f4f0;color:#1c1c1f;border-color:#e3e1da;--w:#1c1c1f;--dim:#c9c7c0;--mute:#8a8990}
+.stage{flex:1;display:flex;align-items:center;justify-content:center}
+.n{font-size:13px;font-weight:700;letter-spacing:.2em;color:var(--o)}
+.v p{margin:0;color:var(--mute);font-size:15px;line-height:1.45}.v p b{color:var(--w)}
+.L{display:inline-flex;align-items:baseline;white-space:nowrap;font:900 80px/1 Inter;letter-spacing:-.03em;color:var(--w)}
+.L span{display:inline-block}
+.or{color:var(--o)}
+/* 1 Dick + Farbe */
+.v1 .thin{font-weight:200}
+/* 2 Groß + Farbe */
+.v2 .big{font-size:1.25em}.v2 .sm{font-size:.7em}.v2 .g{color:var(--mute)}
+/* 3 Voll + Kontur */
+.v3 .ol{color:transparent;-webkit-text-stroke:2.5px var(--w)}
+.v3 .ol.or{-webkit-text-stroke-color:var(--o)}
+/* 4 Etikett + Farbe */
+.v4 .lab{background:var(--w);color:var(--bg);padding:6px 10px 8px;border-radius:10px;display:inline-flex}
+.light.v4 .lab{color:#f5f4f0}
+.v4 .lab .or{color:var(--o)}.v4 .rest{padding-left:8px}.v4 .g{color:var(--mute)}
+/* 5 Animation: abwechselnd */
+.v5 .L span{transition:color .5s,opacity .5s,transform .5s}
+.v5 .L span{color:var(--dim)}
+.v5.s1 .d,.v5.s1 .m{color:var(--w)}
+.v5.s2 .m,.v5.s2 .u{color:var(--o)}
+.v5 .mode{font-size:13px;font-weight:700;letter-spacing:.15em;color:var(--mute);text-align:center;height:18px}
+/* 6 Zwei Zeilen Wortspiel */
+.v6 .wrap{text-align:center}
+.v6 .top{font:900 96px/1 Inter;letter-spacing:-.04em}
+.v6 .top .or{color:var(--o)}
+.v6 .sub{font:600 22px/1 Inter;letter-spacing:.45em;color:var(--mute);margin-top:10px;padding-left:.45em}
+.v6 .sub b{color:var(--w);font-weight:800}.v6 .sub i{font-style:normal;color:var(--o);font-weight:800}
+</style></head><body>
+<h1>Neue Ansätze: DEMO und MOUN gleichzeitig</h1>
+<p class="lead">Das Problem bisher: Beide Wörter teilen sich das MO, mit nur <b>einer</b> Hervorhebung (z. B. nur Farbe) klappt das nicht. Der Trick hier: <b>zwei verschiedene Merkmale</b>. Ein Merkmal markiert DEMO (z. B. dick), das andere MOUN (z. B. orange). Das MO hat beides. Oder es wechselt sich ab (Nr. 5).</p>
+<div class="grid" id="g"></div>
+<script>
+const W=(cls)=>`<span class="${cls[0]}">DE</span><span class="${cls[1]}">MO</span><span class="${cls[2]}">UN</span><span class="${cls[3]}">TAG</span>`;
+const V=[
+ ['1 · Dick + Orange','v1',W(['','or','or thin','thin']),'<b>DEMO</b> ist fett, <b>MOUN</b> ist orange. UN ist orange aber dünn, TAG dünn und weiß. Klar und ruhig.'],
+ ['2 · Groß + Orange','v2',W(['big','big or','sm or','sm g']),'<b>DEMO</b> ist groß, <b>MOUN</b> ist orange. Liest man als „DEMO“ zuerst, dann „MOUNTAG“.'],
+ ['3 · Gefüllt + Orange','v3',W(['','or','ol or','ol']),'<b>DEMO</b> ist gefüllt, der Rest nur Umriss. <b>MOUN</b> ist orange. Sieht gut aus als Overlay.'],
+ ['4 · Etikett + Orange','v4',`<span class="lab"><span>DE</span><span class="or">MO</span></span><span class="rest"><span class="or">UN</span><span class="g">TAG</span></span>`,'<b>DEMO</b> steht auf einem Etikett, <b>MOUN</b> ist orange, auch auf dem Etikett. Wirkt wie ein Sticker.'],
+ ['5 · Abwechselnd (animiert)','v5',W(['d','m','u','t']),'Die Wörter leuchten im Wechsel auf: erst <b>DEMO</b> weiß, dann <b>MOUN</b> orange, dann alles. Auf der Webseite und im Stream läuft das ständig.'],
+ ['6 · Wortspiel unten','v6',`<div class="wrap"><div class="top">DE<span class="or">MOUN</span>TAG</div><div class="sub"><b>DEMO</b> + <i>MONTAG</i></div></div>`,'Oben das ganze Wort mit MOUN in Orange, darunter klein die Auflösung „DEMO + MONTAG“. Erklärt den Witz direkt mit.'],
+];
+const g=document.getElementById('g');
+V.forEach(([n,c,html,txt])=>['','light'].forEach(l=>{const v=document.createElement('div');v.className=`v ${c} ${l}`;v.innerHTML=`<span class="n">${n}${l?' · hell':''}</span><div class="stage">${c==='v6'?html:`<div class="L">${html}</div>`}</div>${c==='v5'?'<div class="mode"></div>':''}<p>${l?'&nbsp;':txt}</p>`;g.appendChild(v)}));
+let st=0;const M=['','DEMO','MOUN','DEMO + MOUN'];
+setInterval(()=>{st=(st%3)+1;document.querySelectorAll('.v5').forEach(v=>{v.classList.toggle('s1',st===1||st===3);v.classList.toggle('s2',st===2||st===3);v.querySelector('.mode').textContent=M[st]})},1600);
+</script></body></html>
