@@ -370,7 +370,7 @@ h1{font-weight:900!important;letter-spacing:-.03em!important}
 
 <section id="v-mine" class="band" hidden><div class="wrap">
   <h1>Meine <em>Games</em></h1>
-  <p class="sub">Alles, was du geswipt und gezogen hast. Mit den Knöpfen verschiebst du ein Game in eine andere Liste.</p>
+  <p class="sub">Alles, was du geswipt und gezogen hast. Klick auf ein Game, um es nochmal anzuschauen. Mit den Knöpfen verschiebst du es in eine andere Liste.</p>
   <details class="obs" id="lk"><summary>Handy und PC verbinden</summary>
     <div id="lkoff">
       <p>Verbundene Geräte haben denselben Topf, dieselben Likes, „Gespielt“ und dieselbe Eigene Liste. Was schon auf den Geräten ist, wird zusammengelegt.</p>
@@ -831,20 +831,22 @@ $('mine-body').addEventListener('click',e=>{
   const row=b.parentElement;row.outerHTML=starBtns(byId[id]);
   document.querySelector(`#mine-body [data-star="${n}"][data-id="${CSS.escape(id)}"]`)?.focus({preventScroll:true});
 });
+const MOVE={y:['n','Doch nicht'],x:['y','Zurück in den Topf'],n:['y','Doch liken']};
+const moveBtn=(x,cls='')=>{const m=MOVE[votes[x.id]];return m?`<button type="button"${cls} data-id="${esc(x.id)}" data-to="${m[0]}">${m[1]}</button>`:''};
+const viewImg=x=>`<button type="button" class="ov" data-view="${esc(x.id)}" data-mine aria-label="${esc(name(x))} ansehen">${img(x)}</button>`;
+const viewName=x=>`<button type="button" class="vt" data-view="${esc(x.id)}" data-mine><b>${esc(name(x))}</b></button>`;
 function mine(){
   const groups=[['y','Gelikt, im Topf','Warten auf die Auslosung.'],['x','Gespielt','Wurden schon gezogen. Vergib 1 bis 5 Sterne.'],['n','Nicht gelikt','Unter „Entdecken“ aussortiert.']];
-  const btn={y:[['n','Doch nicht']],x:[['y','Zurück in den Topf']],n:[['y','Doch liken']]};
   $('mine-body').innerHTML=groups.map(([k,h,sub])=>{
     let l=Object.keys(votes).filter(id=>votes[id]===k&&byId[id]).map(id=>byId[id]);
     if(k==='x')l.sort((a,b)=>(played[b.id]||'').localeCompare(played[a.id]||''));
     const sec=`<section class="grp"><h2>${h} <b>${l.length}</b></h2><p class="sub">${sub}</p>`;
-    const bt=x=>btn[k].map(([to,lb])=>`<button type="button" data-id="${esc(x.id)}" data-to="${to}">${lb}</button>`).join('');
     if(!l.length)return sec+'<p class="rempty">Noch nichts hier.</p></section>';
-    if(k==='x')return sec+`<div class="scroll"><table class="plist"><thead><tr><th></th><th>Game</th><th>Bewertung</th><th>Gelikt am</th><th>Gezogen am</th><th></th></tr></thead><tbody>${l.map(x=>`<tr><td>${img(x)}</td><td>${titleLink(x,name(x))}<small>${esc((x.tags?.length?x.tags:gen(x)).slice(0,3).join(' · '))}</small></td><td>${starBtns(x)}</td><td>${likedAt[x.id]?esc(fmtDE(likedAt[x.id])):'–'}</td><td>${played[x.id]?esc(fmtDE(played[x.id])):'–'}</td><td class="mb">${bt(x)}</td></tr>`).join('')}</tbody></table></div></section>`;
-    return sec+`<div class="mgrid g-${k}">${l.map(x=>`<div class="mt">${img(x)}<div class="mi"><div class="mn">${titleLink(x,name(x))}<small>${esc((x.tags?.length?x.tags:gen(x)).slice(0,3).join(' · '))}</small></div><div class="mb">${bt(x)}</div></div></div>`).join('')}</div></section>`;
+    if(k==='x')return sec+`<div class="scroll"><table class="plist"><thead><tr><th></th><th>Game</th><th>Bewertung</th><th>Gelikt am</th><th>Gezogen am</th><th></th></tr></thead><tbody>${l.map(x=>`<tr><td>${viewImg(x)}</td><td>${viewName(x)}<small>${esc((x.tags?.length?x.tags:gen(x)).slice(0,3).join(' · '))}</small></td><td>${starBtns(x)}</td><td>${likedAt[x.id]?esc(fmtDE(likedAt[x.id])):'–'}</td><td>${played[x.id]?esc(fmtDE(played[x.id])):'–'}</td><td class="mb">${moveBtn(x)}</td></tr>`).join('')}</tbody></table></div></section>`;
+    return sec+`<div class="mgrid g-${k}">${l.map(x=>`<div class="mt">${viewImg(x)}<div class="mi"><div class="mn">${viewName(x)}<small>${esc((x.tags?.length?x.tags:gen(x)).slice(0,3).join(' · '))}</small></div><div class="mb">${moveBtn(x)}</div></div></div>`).join('')}</div></section>`;
   }).join('');
 }
-$('mine-body').addEventListener('click',e=>{const b=e.target.closest('button[data-to]');if(!b)return;const id=b.dataset.id;votes[id]=b.dataset.to;if(b.dataset.to==='y'&&!likedAt[id]){likedAt[id]=today();store.set('dr-liked',likedAt)}if(b.dataset.to!=='x')delete played[id];store.set('dr-votes',votes);store.set('dr-played',played);mine()});
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-to]');if(!b)return;if($('pv').open)closePv();const id=b.dataset.id;votes[id]=b.dataset.to;if(b.dataset.to==='y'&&!likedAt[id]){likedAt[id]=today();store.set('dr-liked',likedAt)}if(b.dataset.to!=='x')delete played[id];store.set('dr-votes',votes);store.set('dr-played',played);mine()});
 
 /* Eigene Liste: Suche in katalog/ (alle Steam-Demos, gebaut von scripts/katalog.py) */
 const cand={},parts={};let kat=null,katP=null,ogen='';
@@ -896,18 +898,19 @@ async function ownAdd(x){
   await detail(x);
   if(!own[x.id])return;
   store.set('dr-own',own);if(votes[x.id]!=='x')setPot(x.id,true);
-  syncBtns();if(!$('v-own').hidden)ownList();
+  syncBtns();if(!$('v-mine').hidden)mine();if(!$('v-own').hidden)ownList();
 }
-function ownDel(id){delete own[id];if(votes[id]==='y')setPot(id,false);store.set('dr-own',own);syncBtns();if(!$('v-own').hidden)ownList()}
+function ownDel(id){delete own[id];if(votes[id]==='y')setPot(id,false);store.set('dr-own',own);syncBtns();if(!$('v-mine').hidden)mine();if(!$('v-own').hidden)ownList()}
 const closePv=()=>$('pv').close();
-async function view(x){
-  const draw=()=>{$('pvd').innerHTML=cardHTML(x,'top',`<div class="acts pa">${actBtn('own',x)}${actBtn('pot',x)}${link(x)?`<a href="${esc(link(x))}" target="_blank" rel="noopener">${isApp(x.id)?'Auf Steam':'Zum Game'}</a>`:''}</div>`);showMedia($('pvd').querySelector('.card'),0)};
+/* fromMine: aus „Meine Games“ geöffnet, dann mit dem Knopf zum Verschieben statt „In den Topf“ */
+async function view(x,fromMine){
+  const draw=()=>{$('pvd').innerHTML=cardHTML(x,'top',`<div class="acts pa">${fromMine?moveBtn(x,' class="ab"'):''}${actBtn('own',x)}${fromMine?'':actBtn('pot',x)}${link(x)?`<a href="${esc(link(x))}" target="_blank" rel="noopener">${isApp(x.id)?'Auf Steam':'Zum Game'}</a>`:''}</div>`);showMedia($('pvd').querySelector('.card'),0)};
   $('pvd').innerHTML='<p class="empty">Wird geladen …</p>';$('pv').showModal();
   await detail(x);if($('pv').open)draw();
 }
 document.addEventListener('click',async e=>{
   const t=e.target,v=t.closest('[data-view]'),p=t.closest('[data-pot]'),o=t.closest('[data-own]'),d=t.closest('[data-rm]');
-  if(v)return view(byId[v.dataset.view]||cand[v.dataset.view]);
+  if(v)return view(byId[v.dataset.view]||cand[v.dataset.view],'mine' in v.dataset);
   if(o){const id=o.dataset.own;return own[id]?ownDel(id):ownAdd(byId[id]||cand[id])}
   if(p){const id=p.dataset.pot,x=byId[id]||(byId[id]=cand[id]),on=votes[id]!=='y';if(on)await detail(x);setPot(id,on);return syncBtns()}
   if(d){const id=d.dataset.rm;if(!isApp(id)&&!d.dataset.sure){d.dataset.sure=1;d.textContent='Wirklich löschen?';setTimeout(()=>{delete d.dataset.sure;d.textContent='Entfernen'},3000);return}ownDel(id)}
