@@ -118,10 +118,6 @@ const head=x=>{const d=DET[x.game||x.id];return d&&d.header||`https://shared.aka
 document.addEventListener('error',e=>{const i=e.target,x=i.tagName==='IMG'&&all[i.dataset.app];if(!x||!x.im)return;i.removeAttribute('data-app');i.src=`https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${encodeURIComponent(x.id)}/${x.im}/capsule_231x87.jpg`},true);
 let pot=[],spinning=false,seen=new Set(),hideT=null;
 
-/* Sound */
-let actx=null;
-function beep(f,d=.06,when=0,vol=.06){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime+when,o=actx.createOscillator(),g=actx.createGain();o.type='square';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
-const tune=(ns,st)=>ns.forEach((f,i)=>beep(f,st*1.4,i*st));
 
 /* gleicher Ablauf wie auf der Hauptseite */
 const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -148,7 +144,7 @@ function spin(m){
   $('sub').textContent='Die Auslosung läuft …';
   const step=()=>{
     const [k,delay]=sq[i++];
-    ts[cur]?.classList.remove('hit');cur=k;ts[cur].classList.add('hit');beep(300+Math.min(delay,400)*1.4,.05);
+    ts[cur]?.classList.remove('hit');cur=k;ts[cur].classList.add('hit');
     if(i>=sq.length)return setTimeout(()=>win(ts[cur]),700);
     setTimeout(step,sq[i][1]);
   };
@@ -157,7 +153,6 @@ function spin(m){
 function win(t){
   t.classList.remove('hit');t.classList.add('won');
   const x=all[t.dataset.id],d=DET[x.game||x.id]||{};
-  tune([523,659,784,1047,784,1047,1319],.11);
   setTimeout(()=>{
     const conf=Array.from({length:90},(_,i)=>`<i style="--x:${Math.random()*1920}px;--d:${(Math.random()*1.6+1.4).toFixed(2)}s;--w:${(Math.random()*.8).toFixed(2)}s;--c:${['#ff7a1a','#ffffff','#ffb36b','#fff1e2'][i%4]}"></i>`).join('');
     $('win').innerHTML=`<div class="conf">${conf}</div><div class="box"><div class="wl">Winner</div><img src="${esc(head(x))}" data-app="${esc(x.id)}" alt=""><h2>${esc(name(x))}</h2><p>${esc((d.dev||[]).join(', '))}</p></div>`;

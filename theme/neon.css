@@ -26,15 +26,14 @@ h1 em{font:600 1.32em/.9 var(--fs);text-transform:none;letter-spacing:0;color:va
 .grp h2 b{font-weight:500;color:var(--acc)}
 
 /* Bedienelemente */
-input,select,.btn,.snd{font-weight:400!important;border-radius:10px!important;background:#101116!important}
+input,select,.btn{font-weight:400!important;border-radius:10px!important;background:#101116!important}
 input::placeholder{color:#7d808d}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--acc)!important;outline-offset:3px}
 input:focus-visible,select:focus-visible{outline-offset:0}
-.btn:hover,.snd:hover,select:hover,input:hover{border-color:#ff7a1a99!important}
+.btn:hover,select:hover,input:hover{border-color:#ff7a1a99!important}
 .msb{font:400 16px var(--f)!important}
 .msb.on{background:#ff7a1a1f!important;color:var(--warm)!important;border-color:var(--acc)!important}
 .msl input:checked::after{color:var(--on-acc)}
-.snd{font:400 15px var(--f)!important}
 .ab{font:400 14px var(--f);background:transparent}
 .ab:hover{border-color:#ff7a1a99}
 .ab.in{color:var(--warm);border-color:var(--acc);background:#ff7a1a1a}
