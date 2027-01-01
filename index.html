@@ -6,7 +6,8 @@
 <title>DEMOUNTAG</title>
 <meta name="description" content="Neue Steam-Demos sammeln, filtern und im Swipe-Modus bewerten.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="icon" href="theme/icon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Oswald:wght@500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#08070f;--panel:#14121f;--line:#2a2540;--ink:#f2efff;--mute:#a29cbf;--acc:#ff2e88;--acc2:#ffe14d;--cy:#22e4ff;--yes:#2ecc71;--no:#ff4d6a}
 *{box-sizing:border-box;min-width:0}
@@ -301,10 +302,11 @@ select:hover,input:hover,.btn:hover{border-color:var(--cy)}
 <style>:root{color-scheme:dark;--bg:#0e0f13;--panel:#16181e;--line:#262a33;--ink:#eceef2;--ink2:#c3c7d0;--mute:#8a909c;--acc:#ff7a1a;--acc2:#ff7a1a;--cy:#ff7a1a;--orange:#ff7a1a;--yes:#3ccf7c;--no:#f2555a;--on-acc:#fff;--on-ink:#0e0f13;--hover:#ffffff0d;--shadow:#00000080;--r:14px;--rp:999px;--f:'Inter',sans-serif;--fh:'Inter',sans-serif}
 h1{font-weight:900!important;letter-spacing:-.03em!important}
 .logo{margin:30px 0 22px!important}</style>
+<link rel="stylesheet" href="theme/neon.css">
 </head>
 <body>
 <nav class="band"><div class="wrap" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%">
-  <strong class="logo" aria-label="DEMOUNTAG"><b class="lg">DE</b><b class="lg o">MO</b><b class="o">UN</b><b>TAG</b><small class="lsub"><b>DEMO</b> + <i>MONTAG</i></small></strong>
+  <strong class="logo" role="img" aria-label="DEMOUNTAG"><svg viewBox="10 17 750 247" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="lg-mo" gradientUnits="userSpaceOnUse" x1="0" x2="485.125" y1="0" y2="0"><stop offset="0" stop-color="#f2f3f6"></stop><stop offset="0.44590505024478233" stop-color="#f2f3f6"></stop><stop offset="0.5497294511723783" stop-color="rgba(214,92,12,.95)"></stop><stop offset="0.7467228162844628" stop-color="rgba(214,92,12,0.49)"></stop><stop offset="1" stop-color="rgba(214,92,12,0.17)"></stop></linearGradient></defs><path fill="url(#lg-mo)" d="M14.2 212V22.8H58.9Q82 22.8 95 29.1Q107.9 35.4 113.4 48.5Q118.9 61.6 118.9 81.7V150.8Q118.9 171.4 113.4 185Q107.9 198.7 95.2 205.3Q82.5 212 60.3 212ZM48.8 187.9H59.3Q71.2 187.9 76.4 183.7Q81.5 179.5 82.7 171.5Q83.9 163.4 83.9 151.7V79.3Q83.9 67.9 82.2 60.9Q80.6 53.9 75.4 50.6Q70.3 47.3 58.9 47.3H48.8ZM135.3 212V22.8H214.8V47.1H169.9V101.5H205.2V125.6H169.9V188.2H215.2V212ZM225.8 212 229.1 22.8H264.8L291.7 153.8L319.7 22.8H354.3L357.8 212H332.1L329.3 80.5L302.4 212H281.7L254.3 80L251.8 212ZM428.2 214.6Q408.1 214.6 396.2 207.1Q384.3 199.6 379.2 185.6Q374 171.6 374 152.4V81.7Q374 62.5 379.2 48.8Q384.3 35.2 396.2 27.9Q408.1 20.7 428.2 20.7Q448.8 20.7 460.6 27.9Q472.4 35.2 477.6 48.8Q482.9 62.5 482.9 81.7V152.7Q482.9 171.6 477.6 185.5Q472.4 199.4 460.6 207Q448.8 214.6 428.2 214.6ZM428.2 189.1Q436.8 189.1 440.9 185.4Q445 181.6 446.4 175.1Q447.8 168.6 447.8 160.8V73.7Q447.8 65.8 446.4 59.5Q445 53.2 440.9 49.5Q436.8 45.9 428.2 45.9Q420 45.9 415.8 49.5Q411.6 53.2 410.2 59.5Q408.8 65.8 408.8 73.7V160.8Q408.8 168.6 410.1 175.1Q411.4 181.6 415.6 185.4Q419.8 189.1 428.2 189.1Z"/><path fill="#f2f3f6" d="M622.4 212V134.6H608.2V122.6H652.8V134.6H638.7V212ZM648.6 212 666.5 122.6H684L701.9 212H686.7L683.2 191.4H667.6L664 212ZM669.3 181H681.4L675.4 143.4ZM729.2 213.2Q720.4 213.2 715.2 209.5Q710 205.7 707.7 198.8Q705.5 191.9 705.5 182.5V152.5Q705.5 142.9 707.7 135.9Q709.9 129 715.5 125.3Q721 121.6 730.9 121.6Q740 121.6 745.4 124.7Q750.8 127.7 753.2 133.5Q755.6 139.3 755.6 147.6V152.3H740V147.2Q740 142.9 739.4 139.8Q738.8 136.7 737 135.1Q735.2 133.5 731.1 133.5Q726.8 133.5 724.8 135.6Q722.9 137.7 722.4 141.1Q721.9 144.5 721.9 148.6V186.1Q721.9 190.7 722.7 194.1Q723.5 197.5 725.6 199.4Q727.7 201.2 731.5 201.2Q735.5 201.2 737.6 199.2Q739.7 197.2 740.5 193.7Q741.4 190.1 741.4 185.3V176.9H731.7V166.6H756V212H745.5L744.3 203.2Q742.6 207.6 739 210.4Q735.4 213.2 729.2 213.2Z"/><g class="neon" fill="#fff1e2"><path d="M206.4 220.7Q207.3 217.8 212.2 207.2Q217.1 196.5 225.2 178.9Q233.2 161.4 244.1 137.9Q254.9 114.3 267.8 85.9Q268.4 84.6 268.9 82.7Q269.5 80.7 269.5 79.2Q269.5 77.1 268.4 75.8Q267.2 74.6 263.6 74.6Q255.5 74.6 250.4 79.7Q245.3 84.8 242.8 92.3Q240.3 99.7 240.3 106.8Q240.3 108.8 240.4 110.7Q240.5 112.6 240.9 115.1Q236.7 115.1 234 112.3Q231.3 109.5 229.9 105.6Q228.4 101.7 228.4 98.2Q228.4 91.9 232 86.1Q235.5 80.4 241.2 75.7Q246.9 71.1 253.8 68.4Q260.7 65.8 267.4 65.8Q274.1 65.8 278.9 69.6Q283.7 73.4 286.2 83.3Q288.7 93.2 288.7 111.8Q288.7 124.1 287.9 137.1Q287 150 286 161.9Q285.1 173.7 284.9 182.5Q288.5 171 294.2 158.1Q299.9 145.2 306.5 132.5Q313.1 119.7 319.5 108.4Q326 97.1 331.2 88.7Q336.3 80.4 339 76.3Q341.7 72.3 343.7 70.2Q345.7 68.1 349.2 68.1Q351.9 68.1 356.9 70Q355.3 73.6 353 81.2Q350.7 88.8 348 99Q345.2 110.7 342.2 124.8Q339.2 138.9 336.8 153.3Q334.4 167.7 333 180.7Q331.5 193.6 331.5 203Q331.5 207.8 331.9 210.5Q332.3 213.2 333.2 215.2Q334 217.2 335 220.7Q327.3 220.7 323.3 218.3Q319.2 215.9 317.9 210.7Q316.6 205.5 316.6 196.9Q316.6 175 321.7 150.6Q326.9 126.2 333.8 100.1Q328.5 107.6 322.6 118.3Q316.8 128.9 311 140.9Q305.2 152.9 300 164.7Q294.9 176.5 290.9 186.6Q287 196.7 284.9 203.4Q283.3 204 282.8 204.2Q282.2 204.4 281.2 204.4Q274.9 204.4 273.2 196.9Q271.4 189.4 271.4 176.2Q271.4 168.7 271.7 159.3Q272 149.9 272.5 140.1Q273 130.3 273.3 120.9Q273.6 111.5 273.6 103.4Q273.6 100.3 273.5 97.5Q273.4 94.8 273.4 92.3Q258.4 127 248.2 151.5Q238 176 230.9 191.2Q223.8 206.5 218.2 213.6Q212.5 220.7 206.4 220.7ZM367.6 210.1Q359.2 210.1 355.9 204.7Q352.6 199.2 352.6 192.3Q352.6 186.1 354.6 179.8Q356.5 173.5 359.7 167.9Q363 162.3 367 158.9Q371.1 155.4 375.3 155.4Q376.4 155.4 378.1 155.9Q379.7 156.4 380.5 157.2Q378.4 159.5 376 163.7Q373.6 167.9 371.5 172.8Q369.5 177.7 368.3 182.6Q367 187.5 367 191.5Q367 195.9 368.6 198.4Q370.1 200.9 373.6 200.9Q377.4 200.9 382.7 196.8Q388 192.7 392.8 186.7Q386.8 181.5 384 174.7Q381.2 167.9 381.2 159.3Q381.2 154.5 383.4 149.1Q385.5 143.7 389.9 140.1Q394.3 136.4 401.4 136.4Q409.5 136.4 412.6 140.9Q415.8 145.4 415.8 151.8Q415.8 158.9 412.1 167.8Q408.3 176.7 403.1 184.8Q405.8 186.3 409.1 186.3Q412 186.3 416 185Q420 183.6 423.8 180.5Q427.5 177.3 429.8 172.1L432.9 174.4Q428.9 183.8 421.9 188.2Q414.8 192.5 408.3 192.5Q405.8 192.5 403.3 192Q400.8 191.5 398.7 190.6Q392.2 198.6 384 204.4Q375.9 210.1 367.6 210.1ZM397.2 181Q402 174.2 405.1 166.5Q408.3 158.7 408.3 152.2Q408.3 147.4 406.9 145.2Q405.4 142.9 402.9 142.9Q399.1 142.9 395.3 148.2Q391.4 153.5 391.4 161.6Q391.4 166.2 392.9 171.8Q394.3 177.5 397.2 181ZM440.4 209.8Q433.8 209.8 429.7 203.8Q425.6 197.9 425.6 190Q425.6 184.6 427.4 177.3Q429.2 170 431.9 163Q434.6 156 437.6 151.4Q440.6 146.8 442.9 146.8Q444.2 146.8 446.8 148.1Q449.4 149.5 451.3 151.4Q449.2 154.5 446.2 161Q443.3 167.5 440.9 174.9Q438.6 182.3 438.6 188.4Q438.6 189.4 438.9 192.4Q439.2 195.4 440.5 197.9Q441.7 200.4 444.8 200.4Q448.1 200.4 451.9 196.8Q455.7 193.2 459.7 187.5Q463.6 181.7 467.3 175Q470.9 168.3 474 162.1Q477 156 479 151.8Q480.5 152 483.1 152.6Q485.7 153.3 487.7 154.5Q489.7 155.6 489.7 157.7Q489.7 158.3 487.9 162.5Q486.1 166.8 483.6 172.7Q481.1 178.7 479.3 184.8Q477.4 190.9 477.4 195.6Q477.4 198.4 478.6 200.5Q479.7 202.7 483 202.7Q487 202.7 492.7 199Q498.4 195.4 504.3 188.4Q510.3 181.3 514.9 171.7L517.6 173.9Q513.3 184.2 506.7 192.4Q500.1 200.5 492.5 205.2Q484.9 209.8 477.8 209.8Q472.4 209.8 469.6 207.4Q466.7 205 465.6 201.1Q464.6 197.3 464.6 193.2Q464.6 191.9 464.7 190.4Q464.8 188.8 464.9 187.5Q461.7 193.1 457.7 198.1Q453.8 203.2 449.5 206.5Q445.2 209.8 440.4 209.8ZM574 207.8Q566.9 207.8 563.1 204.2Q559.4 200.5 559.4 195Q559.4 190.9 560.7 186.6Q562.1 182.3 563.4 177.8Q564.8 173.3 564.8 169.1Q564.8 164.4 562.7 162.7Q560.6 161 557.7 161Q551.9 161 545.9 165.8Q539.8 170.6 534.1 177.8Q528.3 185 523.3 192.9Q518.3 200.7 514.7 206.9Q511.2 206.9 508.1 205.7Q505.1 204.6 503 201.7Q503.1 200.7 505.2 195.8Q507.2 190.9 509.7 183.9Q512.2 176.9 514.2 169.4Q516.2 162 516.2 155.6Q517.5 154.3 520.2 152.7Q522.9 151.2 525.8 151.2Q531.9 151.2 531.9 156.8Q531.9 159.3 530.8 164.7Q529.6 170.2 527.7 176.7Q532.7 169.6 538.9 163Q545 156.4 551.7 152.2Q558.4 147.9 565.4 147.9Q573.2 147.9 577 153.4Q580.7 158.9 580.7 165.6Q580.7 171.4 578.8 176.4Q576.9 181.5 575.1 186Q573.2 190.6 573.2 195Q573.2 198.2 574.7 199.7Q576.1 201.1 578.2 201.1Q582.8 201.1 587.7 196.6Q592.6 192.1 597.1 185.3Q601.6 178.5 605.1 171.6L608 174Q603.9 183.5 599 191.1Q594 198.8 587.8 203.3Q581.7 207.8 574 207.8Z"/><path fill="none" stroke="#fff1e2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M594.71875 246 C446.4625 226 335.2703125 232 224.078125 256 C353.80234375 242 446.4625 242 560.71875 256"/></g></svg></strong>
   <button type="button" id="tab-swipe" aria-selected="true" data-v="swipe">Entdecken</button>
   <button type="button" id="tab-rand" aria-selected="false" data-v="rand">Auslosung</button>
   <button type="button" id="tab-mine" aria-selected="false" data-v="mine">Meine Games</button>
@@ -315,7 +317,7 @@ h1{font-weight:900!important;letter-spacing:-.03em!important}
 <div class="band" id="gone" role="status" hidden><div class="wrap"><span id="gonet"></span><button class="btn" id="gonex" type="button">Okay</button></div></div>
 
 <section id="list-view" class="band"><div class="wrap">
-  <h1 id="lh">Demos der letzten 3 Monate</h1>
+  <h1 id="lh">Alle neuen <em>Demos</em></h1>
   <p class="sub" id="lsub">Alle neuen Spiel-Demos auf Steam. Klick auf einen Balken, um nur diesen Tag zu sehen.</p>
   <div id="days" role="group" aria-label="Demos pro Tag"></div>
   <div class="axis" id="axis"></div>
@@ -336,12 +338,12 @@ h1{font-weight:900!important;letter-spacing:-.03em!important}
 
 <section id="v-swipe" class="band" hidden><div class="wrap">
   <div class="swtop">
-    <div><h1>Kommt die Demo in den Topf?</h1><p class="sub" id="swh">Like: ab in den Topf für die Auslosung. Dislike: weg damit. Tasten: ← Dislike, → Like.</p></div>
-    <div class="score"><div class="y"><span>LIKES</span><b id="nY">0000</b></div><div class="n"><span>NOPE</span><b id="nN">0000</b></div><div class="l"><span>ÜBRIG</span><b id="nL">0000</b></div></div>
+    <div><h1>Kommt die Demo in den <em>Topf?</em></h1><p class="sub" id="swh">Like: ab in den Topf für die Auslosung. Dislike: weg damit. Tasten: ← Dislike, → Like.</p></div>
+    <div class="score"><div class="y"><span>Likes</span><b id="nY">0</b></div><div class="n"><span>Nope</span><b id="nN">0</b></div><div class="l"><span>Übrig</span><b id="nL">0</b></div></div>
   </div>
   <div class="ctl sf">
-    <div class="ms" id="msg"><button class="btn msb" type="button" aria-expanded="false">GENRES ▾</button><div class="msp" hidden><input class="msq" placeholder="Genre suchen …" aria-label="Genre suchen"><div class="msl"></div><div class="msf"><button class="btn msn" type="button">Keine</button><button class="btn msok" type="button">Fertig</button></div></div></div>
-    <div class="ms" id="mst"><button class="btn msb" type="button" aria-expanded="false">TAGS ▾</button><div class="msp" hidden><input class="msq" placeholder="Tag suchen …" aria-label="Tag suchen"><div class="msl"></div><div class="msf"><button class="btn msn" type="button">Keine</button><button class="btn msok" type="button">Fertig</button></div></div></div>
+    <div class="ms" id="msg"><button class="btn msb" type="button" aria-expanded="false">Genres ▾</button><div class="msp" hidden><input class="msq" placeholder="Genre suchen …" aria-label="Genre suchen"><div class="msl"></div><div class="msf"><button class="btn msn" type="button">Keine</button><button class="btn msok" type="button">Fertig</button></div></div></div>
+    <div class="ms" id="mst"><button class="btn msb" type="button" aria-expanded="false">Tags ▾</button><div class="msp" hidden><input class="msq" placeholder="Tag suchen …" aria-label="Tag suchen"><div class="msl"></div><div class="msf"><button class="btn msn" type="button">Keine</button><button class="btn msok" type="button">Fertig</button></div></div></div>
     <button class="btn" id="sreset" type="button">Filter aus</button>
     <span id="smatch" class="pf"></span>
   </div>
@@ -351,11 +353,11 @@ h1{font-weight:900!important;letter-spacing:-.03em!important}
 
 <section id="v-rand" class="band" hidden><div class="wrap">
   <div class="swtop">
-    <div><h1>Heute wird gespielt …</h1><p class="sub" id="rsub">Alle gelikten Games. Start drücken, der Rahmen springt durch und bleibt auf einem Game stehen.</p></div>
-    <div class="rbtns"><button class="btn go" id="spin" type="button">AUSLOSEN</button><button class="snd" id="snd" type="button" aria-pressed="true" title="Sound an/aus">♪ SOUND AN</button></div>
+    <div><h1>Heute wird <em>gespielt</em></h1><p class="sub" id="rsub">Alle gelikten Games. Start drücken, der Rahmen springt durch und bleibt auf einem Game stehen.</p></div>
+    <div class="rbtns"><button class="btn go" id="spin" type="button">AUSLOSEN</button><button class="snd" id="snd" type="button" aria-pressed="true" title="Sound an/aus">♪ Sound an</button></div>
   </div>
   <div class="grid" id="grid"></div>
-  <details class="obs" open><summary>Im Stream zeigen (OBS)</summary>
+  <details class="obs"><summary>Im Stream zeigen (OBS)</summary>
     <p><b>Schritt 1, einmalig:</b> Damit OBS deine Likes aus Chrome bekommt, speichert DEMOuntag sie in einem privaten Gist in deinem GitHub. Dafür brauchst du einen Schlüssel, der nur Gists darf:
       <a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=DEMOuntag" target="_blank" rel="noopener">Schlüssel bei GitHub erstellen</a> (Ablaufdatum z. B. „No expiration“, unten auf „Generate token“, dann den Schlüssel kopieren) und hier einfügen:</p>
     <div class="obsrow"><input id="ghkey" type="password" autocomplete="off" placeholder="ghp_… einfügen" aria-label="GitHub-Schlüssel"><button class="btn" id="ghgo" type="button">Verbinden</button></div>
@@ -368,13 +370,13 @@ h1{font-weight:900!important;letter-spacing:-.03em!important}
 </div></section>
 
 <section id="v-mine" class="band" hidden><div class="wrap">
-  <h1>Meine Games</h1>
+  <h1>Meine <em>Games</em></h1>
   <p class="sub">Alles, was du geswipt und gezogen hast. Mit den Knöpfen verschiebst du ein Game in eine andere Liste.</p>
   <div id="mine-body"></div>
 </div></section>
 
 <section id="v-own" class="band" hidden><div class="wrap">
-  <h1>Eigene Liste</h1>
+  <h1>Eigene <em>Liste</em></h1>
   <p class="sub">Such nach Titel in allen Demos auf Steam und stell dir deine eigene Liste zusammen. Hinzugefügte Games liegen auch gleich im Topf für die Auslosung.</p>
   <input id="oq" type="search" autocomplete="off" placeholder="Titel eingeben oder Steam-Link einfügen …" aria-label="Titel oder Steam-Link">
   <p class="pf" id="oi" role="status"></p>
@@ -404,6 +406,7 @@ h1{font-weight:900!important;letter-spacing:-.03em!important}
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const plain=s=>String(s??'').replace(/&(amp|lt|gt|quot|#0?39|nbsp);/g,(m,k)=>({amp:'&',lt:'<',gt:'>',quot:'"',nbsp:' '}[k]||"'"));
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){if(k==='dr-votes'||k==='dr-own')snap();try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(SYNC_KEYS.includes(k)){try{localStorage.setItem('dr-updated',Date.now())}catch(e){}cloud.later()}}};
 /* Online-Speicher (GitHub Gist) */
 const SYNC_KEYS=['dr-votes','dr-played','dr-liked','dr-own','dr-games'];
@@ -536,7 +539,7 @@ $('list').addEventListener('click',e=>{const b=e.target.closest('button[data-t]'
 /* Swipe */
 const SM=window.SWIPE_MONTH||'2026-12';const pool=all.filter(x=>x.date.startsWith(SM));
 let hist=store.get('dr-hist',[]),hls=null;
-$('swh').textContent='Neue Demos aus '+['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'][+SM.slice(5)-1]+' '+SM.slice(0,4)+'. Like: ab in den Topf für die Auslosung. Dislike: weg damit. Tasten: ← Dislike, → Like.';
+$('swh').textContent='Demos aus '+['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'][+SM.slice(5)-1]+' '+SM.slice(0,4)+'. Tasten: ← weg damit, → in den Topf.';
 const gen=x=>(DET[x.game||x.id]||{}).genres||[];
 const sf=store.get('dr-swipe-filter',{});const arr=v=>Array.isArray(v)?v:v?[v]:[];
 const SEL={g:new Set(arr(sf.g)),t:new Set(arr(sf.t))};
@@ -556,20 +559,20 @@ const left=()=>pool.filter(x=>!(x.id in votes)&&fits(x));
     el.querySelector('.msn').addEventListener('click',()=>{SEL[k].clear();list.querySelectorAll('input').forEach(c=>c.checked=false);lab();sfChange()});
     el.querySelector('.msok').addEventListener('click',()=>show(false));
     el.lab=lab;};
-  box('msg','g',Object.entries(gc).filter(([g])=>!skip.includes(g)).sort((a,b)=>b[1]-a[1]),'GENRES');
-  box('mst','t',Object.entries(tc).sort((a,b)=>b[1]-a[1]),'TAGS');
+  box('msg','g',Object.entries(gc).filter(([g])=>!skip.includes(g)).sort((a,b)=>b[1]-a[1]),'Genres');
+  box('mst','t',Object.entries(tc).sort((a,b)=>b[1]-a[1]),'Tags');
   document.addEventListener('click',()=>document.querySelectorAll('.msp').forEach(x=>{x.hidden=true}));
   document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.msp').forEach(x=>{x.hidden=true})},true);
 }
 const sfChange=()=>{store.set('dr-swipe-filter',{g:[...SEL.g],t:[...SEL.t]});deal()};
 $('sreset').addEventListener('click',()=>{SEL.g.clear();SEL.t.clear();document.querySelectorAll('#v-swipe .msl input').forEach(c=>c.checked=false);$('msg').lab();$('mst').lab();sfChange()});
-const pad=n=>String(n).padStart(4,'0');
+const pad=n=>n.toLocaleString('de-DE');
 function score(){const v=Object.values(votes);$('nY').textContent=pad(v.filter(x=>x==='y').length);$('nN').textContent=pad(v.filter(x=>x==='n').length);$('nL').textContent=pad(left().length)}
 /* Sound */
 let actx=null,sound=store.get('dr-sound',true);
 function beep(f,d=.06,type='square',vol=.05,when=0){if(!sound)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime+when,o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
 const tune=(ns,step=.09)=>ns.forEach((f,i)=>beep(f,step*1.4,'square',.05,i*step));
-function burst(k){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const b=document.createElement('div');b.className='burst '+k;const cols=k==='y'?['#2ecc71','#7dffb4','#ffe14d','#fff']:['#ff4d6a','#ff2e88','#ffffff','#7a0040'];b.innerHTML=Array.from({length:28},(_,i)=>{const a=Math.random()*Math.PI*2,r=120+Math.random()*220;return `<i style="--dx:${(Math.cos(a)*r).toFixed(0)}px;--dy:${(Math.sin(a)*r).toFixed(0)}px;--c:${cols[i%4]};--s:${6+Math.random()*10|0}px"></i>`}).join('');$('deck').appendChild(b);setTimeout(()=>b.remove(),900)}
+function burst(k){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const b=document.createElement('div');b.className='burst '+k;const cols=k==='y'?['#ff7a1a','#ffb36b','#fff1e2','#ff9a4d']:['#8a8d9a','#50525e','#f2f3f6','#666977'];b.innerHTML=Array.from({length:28},(_,i)=>{const a=Math.random()*Math.PI*2,r=120+Math.random()*220;return `<i style="--dx:${(Math.cos(a)*r).toFixed(0)}px;--dy:${(Math.sin(a)*r).toFixed(0)}px;--c:${cols[i%4]};--s:${6+Math.random()*10|0}px"></i>`}).join('');$('deck').appendChild(b);setTimeout(()=>b.remove(),900)}
 function pop(txt,cls){const d=document.createElement('div');d.className='pop '+cls;d.textContent=txt;$('deck').appendChild(d);setTimeout(()=>d.remove(),900)}
 function media(x){
   const d=DET[x.game||x.id]||{},m=[];
@@ -590,7 +593,7 @@ function cardHTML(x,cls,acts){
     <header><h2>${esc(x.title.replace(/\s*\(?Demo\)?$/i,''))}</h2>
       <div class="genres">${(gen(x).filter(g=>g!=='Indie'&&g!=='Early Access').concat(gen(x).includes('Indie')?['Indie']:[]).slice(0,4)).map(g=>`<span class="gb" style="--g:${gcol(g)}">${esc(g)}</span>`).join('')||'<span class="gb" style="--g:#6b6488">Ohne Genre</span>'}</div>
       <div class="meta">${d.dev&&d.dev.length?'von '+esc(d.dev.join(', '))+' · ':''}${x.date?'Demo seit '+esc(since(x)):'Selbst eingetragen'}${x.p?' · '+esc(pf(x.p)):''}</div></header>
-    <div class="body"><p>${esc(d.desc||'Keine Beschreibung bei Steam.')}</p><div class="tags">${x.tags.map(t=>`<span>#${esc(t)}</span>`).join('')}</div></div>
+    <div class="body"><p>${esc(plain(d.desc)||'Keine Beschreibung bei Steam.')}</p><div class="tags">${x.tags.map(t=>`<span>#${esc(t)}</span>`).join('')}</div></div>
     ${acts||`<div class="acts"><button type="button" class="no" aria-label="Dislike">✕</button><a href="${steam(x.id)}" target="_blank" rel="noopener">Auf Steam</a><button type="button" class="yes" aria-label="Like">♥</button></div>`}
     </div>
   </article>`;
@@ -625,7 +628,7 @@ function vote(v){
   if(hls){hls.destroy();hls=null}
   c.querySelector('video')?.pause();
   c.classList.add(v==='y'?'goR':'goL');
-  if(v==='y'){tune([523,659,784,1047],.07);pop('LIKE','py');burst('y')}else{tune([330,247,165],.08);pop('NOPE','pn');burst('n');$('deck').classList.remove('shake');void $('deck').offsetWidth;$('deck').classList.add('shake')}
+  if(v==='y'){tune([523,659,784,1047],.07);pop('Like','py');burst('y')}else{tune([330,247,165],.08);pop('Nope','pn');burst('n');$('deck').classList.remove('shake');void $('deck').offsetWidth;$('deck').classList.add('shake')}
   $('nY').parentElement.classList.toggle('bump',v==='y');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   setTimeout(deal,reduce?0:420);
@@ -659,8 +662,8 @@ function tiles(){
   setTimeout(sendPot,0);
   const l=liked();
   $('spin').disabled=l.length<2;
-  $('rsub').textContent=l.length?`${l.length} Games im Topf. Start drücken und schauen, wo der Rahmen stehen bleibt.`:'Der Topf ist noch leer. Unter „Entdecken“ Games liken, dann landen sie hier.';
-  $('grid').innerHTML=l.length?l.map(x=>`<div class="tile" data-id="${esc(x.id)}">${img(x)}<span>${esc(name(x))}</span><button type="button" class="rm" aria-label="${esc(name(x))} aus dem Topf nehmen" title="Aus dem Topf nehmen">✕</button></div>`).join(''):'<p class="rempty">Der Topf ist leer.</p>';
+  $('rsub').textContent=l.length?`${l.length} Games im Topf. Start drücken und schauen, wo der Rahmen stehen bleibt.`:'Der Topf ist noch leer.';
+  $('grid').innerHTML=l.length?l.map(x=>`<div class="tile" data-id="${esc(x.id)}">${img(x)}<span>${esc(name(x))}</span><button type="button" class="rm" aria-label="${esc(name(x))} aus dem Topf nehmen" title="Aus dem Topf nehmen">✕</button></div>`).join(''):'<div class="rempty">Hier landen alle Games, die du likst.<br><a class="btn" href="#swipe">Demos entdecken</a></div>';
 }
 $('grid').addEventListener('click',e=>{const b=e.target.closest('.rm');if(!b||spinning)return;votes[b.closest('.tile').dataset.id]='x';store.set('dr-votes',votes);tiles()});
 /* Auslosung: Ablauf aus Seed, damit OBS dieselbe Animation zeigt */
@@ -695,8 +698,8 @@ function finish(t){
   const x=byId[t.dataset.id],d=DET[x.game||x.id]||{};
   votes[x.id]='x';played[x.id]=today();store.set('dr-votes',votes);store.set('dr-played',played);
   tune([523,659,784,1047,784,1047,1319],.11);
-  const conf=matchMedia('(prefers-reduced-motion: reduce)').matches?'':Array.from({length:60},(_,i)=>`<i style="--x:${Math.random()*100}vw;--d:${(Math.random()*1.5+1.2).toFixed(2)}s;--w:${(Math.random()*.6).toFixed(2)}s;--c:${['#ff7a1a','#ffffff','#ffb36b','#3ccf7c'][i%4]}"></i>`).join('');
-  $('win').innerHTML=`<div class="conf">${conf}</div><div class="box" role="dialog" aria-label="Gewinner"><div class="wl">★ WINNER ★</div>${img(x)}<h2>${esc(name(x))}</h2><p>${esc((d.dev||[]).join(', ')||'Wird jetzt gespielt!')}</p>
+  const conf=matchMedia('(prefers-reduced-motion: reduce)').matches?'':Array.from({length:60},(_,i)=>`<i style="--x:${Math.random()*100}vw;--d:${(Math.random()*1.5+1.2).toFixed(2)}s;--w:${(Math.random()*.6).toFixed(2)}s;--c:${['#ff7a1a','#ffffff','#ffb36b','#fff1e2'][i%4]}"></i>`).join('');
+  $('win').innerHTML=`<div class="conf">${conf}</div><div class="box" role="dialog" aria-label="Gewinner"><div class="wl">Winner</div>${img(x)}<h2>${esc(name(x))}</h2><p>${esc((d.dev||[]).join(', ')||'Wird jetzt gespielt!')}</p>
     <div class="acts">${link(x)?`<a href="${esc(link(x))}" target="_blank" rel="noopener">${isApp(x.id)?'Demo auf Steam':'Zum Game'}</a>`:''}<button type="button" id="back" data-id="${esc(x.id)}">Doch zurück in den Topf</button><button type="button" id="again">Weiter</button></div></div>`;
   $('win').hidden=false;spinning=false;
 }
@@ -712,7 +715,7 @@ $('ghgo').addEventListener('click',async()=>{const token=$('ghkey').value.trim()
     if(!c.gist){const r=await cloud.api('/gists',{method:'POST',body:JSON.stringify({description:'DEMOuntag Speicher',public:false,files:{'demountag.json':{content:JSON.stringify(cloud.state())}}})});if(!r.ok)throw new Error(r.status);c.gist=(await r.json()).id;cloud.save(c)}
     else await cloud.push();
     $('ghkey').value='';obsUrl();cloudStatus('ok')}catch(e){localStorage.removeItem('dr-gh');$('ghstate').textContent='⚠ Schlüssel passt nicht ('+e.message+'). Hat er das Häkchen bei „gist“?'}});$('obscopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('obsurl').value);$('obscopy').textContent='Kopiert!'}catch(e){$('obsurl').select()}setTimeout(()=>$('obscopy').textContent='Kopieren',1500)})}
-const sndUI=()=>{$('snd').textContent=sound?'♪ SOUND AN':'♪ SOUND AUS';$('snd').setAttribute('aria-pressed',sound)};sndUI();
+const sndUI=()=>{$('snd').textContent=sound?'♪ Sound an':'♪ Sound aus';$('snd').setAttribute('aria-pressed',sound)};sndUI();
 $('snd').addEventListener('click',()=>{sound=!sound;store.set('dr-sound',sound);sndUI();beep(880)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('win').hidden)closeWin()});
 
@@ -726,7 +729,7 @@ function mine(){
     const sec=`<section class="grp"><h2>${h} <b>${l.length}</b></h2><p class="sub">${sub}</p>`;
     const bt=x=>btn[k].map(([to,lb])=>`<button type="button" data-id="${esc(x.id)}" data-to="${to}">${lb}</button>`).join('');
     if(!l.length)return sec+'<p class="rempty">Noch nichts hier.</p></section>';
-    if(k==='x')return sec+`<div class="scroll"><table class="plist"><thead><tr><th></th><th>Game</th><th>Geliked am</th><th>Gezogen am</th><th></th></tr></thead><tbody>${l.map(x=>`<tr><td>${img(x)}</td><td>${titleLink(x,name(x))}<small>${esc(x.tags.slice(0,3).join(' · '))}</small></td><td>${likedAt[x.id]?esc(fmtDE(likedAt[x.id])):'–'}</td><td>${played[x.id]?esc(fmtDE(played[x.id])):'–'}</td><td class="mb">${bt(x)}</td></tr>`).join('')}</tbody></table></div></section>`;
+    if(k==='x')return sec+`<div class="scroll"><table class="plist"><thead><tr><th></th><th>Game</th><th>Gelikt am</th><th>Gezogen am</th><th></th></tr></thead><tbody>${l.map(x=>`<tr><td>${img(x)}</td><td>${titleLink(x,name(x))}<small>${esc(x.tags.slice(0,3).join(' · '))}</small></td><td>${likedAt[x.id]?esc(fmtDE(likedAt[x.id])):'–'}</td><td>${played[x.id]?esc(fmtDE(played[x.id])):'–'}</td><td class="mb">${bt(x)}</td></tr>`).join('')}</tbody></table></div></section>`;
     return sec+`<div class="mgrid">${l.map(x=>`<div class="mt">${img(x)}<div>${titleLink(x,name(x))}<div class="mb">${bt(x)}</div></div></div>`).join('')}</div></section>`;
   }).join('');
 }
