@@ -15,9 +15,8 @@ h1{color:var(--ink)!important;text-shadow:none!important;font-weight:700!importa
 .score span{font:600 11px var(--f)!important;letter-spacing:.08em;text-transform:uppercase}
 .score b{font:700 26px var(--fh)!important;text-shadow:none!important;font-variant-numeric:tabular-nums}
 .score .y b{color:var(--yes)!important}.score .n b{color:var(--no)!important}.score .l b{color:var(--ink)!important}
-select,input,.btn,.snd{border-radius:calc(var(--r) - 4px)!important;border:1px solid var(--line)!important;background:var(--panel)!important;color:var(--ink)!important;box-shadow:none!important}
-select:hover,input:hover,.btn:hover,.snd:hover{border-color:var(--mute)!important}
-.snd{font:600 13px var(--f)!important}
+select,input,.btn{border-radius:calc(var(--r) - 4px)!important;border:1px solid var(--line)!important;background:var(--panel)!important;color:var(--ink)!important;box-shadow:none!important}
+select:hover,input:hover,.btn:hover{border-color:var(--mute)!important}
 .msb{font:600 14px var(--f)!important;letter-spacing:0!important}
 .msb.on{background:var(--acc)!important;border-color:var(--acc)!important;color:var(--on-acc)!important}
 .msp{background:var(--panel)!important;border:1px solid var(--line)!important;border-radius:var(--r)!important;box-shadow:0 24px 60px var(--shadow)!important}

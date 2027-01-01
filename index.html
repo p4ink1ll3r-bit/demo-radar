@@ -244,8 +244,6 @@ select:hover,input:hover,.btn:hover{border-color:var(--cy)}
 .deck.shake{animation:shake .35s}
 @keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
 .rbtns{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.snd{font:400 10px "Press Start 2P",monospace;color:var(--mute);background:#000;border:2px solid var(--line);min-height:44px;padding:0 12px;cursor:pointer}
-.snd[aria-pressed=false]{opacity:.6}
 .tile{border-radius:0;border:3px solid #2a2540;box-shadow:4px 4px 0 #000;background:#000}
 .tile span{font:400 10px/1.6 "Press Start 2P",monospace;padding:8px 10px}
 .tile:hover{border-color:var(--cy)}
@@ -297,12 +295,12 @@ select:hover,input:hover,.btn:hover{border-color:var(--cy)}
 .obsrow{display:flex;gap:8px}.obsrow input{flex:1;font-size:14px}
 @media(prefers-reduced-motion:reduce){body::before,.logo,.logo .cur,.coin,.card.top,.pop,.win .box,.wl,.deck.shake{animation:none!important}}
 </style>
-<link rel="stylesheet" href="theme/neutral.css?v=6">
+<link rel="stylesheet" href="theme/neutral.css?v=13">
 <link rel="stylesheet" href="theme/eigene.css?v=6">
 <style>:root{color-scheme:dark;--bg:#0e0f13;--panel:#16181e;--line:#262a33;--ink:#eceef2;--ink2:#c3c7d0;--mute:#8a909c;--acc:#ff7a1a;--acc2:#ff7a1a;--cy:#ff7a1a;--orange:#ff7a1a;--yes:#3ccf7c;--no:#f2555a;--on-acc:#fff;--on-ink:#0e0f13;--hover:#ffffff0d;--shadow:#00000080;--r:14px;--rp:999px;--f:'Inter',sans-serif;--fh:'Inter',sans-serif}
 h1{font-weight:900!important;letter-spacing:-.03em!important}
 .logo{margin:30px 0 22px!important}</style>
-<link rel="stylesheet" href="theme/neon.css?v=12">
+<link rel="stylesheet" href="theme/neon.css?v=13">
 </head>
 <body>
 <nav class="band"><div class="wrap" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%">
@@ -353,7 +351,7 @@ h1{font-weight:900!important;letter-spacing:-.03em!important}
 <section id="v-rand" class="band" hidden><div class="wrap">
   <div class="swtop">
     <div><h1>Heute wird <em>gespielt …</em></h1><p class="sub" id="rsub">Alle gelikten Games. Start drücken, der Rahmen springt durch und bleibt auf einem Game stehen.</p></div>
-    <div class="rbtns"><button class="btn go" id="spin" type="button">AUSLOSEN</button><button class="snd" id="snd" type="button" aria-pressed="true" title="Sound an/aus">♪ Sound an</button></div>
+    <div class="rbtns"><button class="btn go" id="spin" type="button">AUSLOSEN</button></div>
   </div>
   <div class="grid" id="grid"></div>
   <details class="obs"><summary>Im Stream zeigen (OBS)</summary>
@@ -361,7 +359,7 @@ h1{font-weight:900!important;letter-spacing:-.03em!important}
       <a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=DEMOuntag" target="_blank" rel="noopener">Schlüssel bei GitHub erstellen</a> (Ablaufdatum z. B. „No expiration“, unten auf „Generate token“, dann den Schlüssel kopieren) und hier einfügen:</p>
     <div class="obsrow"><input id="ghkey" type="password" autocomplete="off" placeholder="ghp_… einfügen" aria-label="GitHub-Schlüssel"><button class="btn" id="ghgo" type="button">Verbinden</button></div>
     <p id="ghstate" class="pf">○ nicht verbunden</p>
-    <p><b>Schritt 2:</b> In OBS eine <b>Browserquelle</b> hinzufügen, Breite 1920, Höhe 1080, und diese Adresse eintragen. Haken bei „Audio über OBS steuern“, wenn der Sound in den Stream soll.</p>
+    <p><b>Schritt 2:</b> In OBS eine <b>Browserquelle</b> hinzufügen, Breite 1920, Höhe 1080, und diese Adresse eintragen.</p>
     <div class="obsrow"><input id="obsurl" readonly aria-label="Adresse für die Browserquelle"><button class="btn" id="obscopy" type="button">Kopieren</button></div>
     <p class="pf">Die Adresse enthält deinen Schlüssel, zeig sie also nicht im Stream und gib sie nicht weiter. Mit <code>&amp;bg=0</code> am Ende wird der Hintergrund durchsichtig. <span id="mainurl" hidden></span></p>
   </details>
@@ -566,10 +564,6 @@ const sfChange=()=>{store.set('dr-swipe-filter',{g:[...SEL.g],t:[...SEL.t]});dea
 $('sreset').addEventListener('click',()=>{SEL.g.clear();SEL.t.clear();document.querySelectorAll('#v-swipe .msl input').forEach(c=>c.checked=false);$('msg').lab();$('mst').lab();sfChange()});
 const pad=n=>n.toLocaleString('de-DE');
 function score(){const v=Object.values(votes);$('nY').textContent=pad(v.filter(x=>x==='y').length);$('nN').textContent=pad(v.filter(x=>x==='n').length);$('nL').textContent=pad(left().length)}
-/* Sound */
-let actx=null,sound=store.get('dr-sound',true);
-function beep(f,d=.06,type='square',vol=.05,when=0){if(!sound)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime+when,o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
-const tune=(ns,step=.09)=>ns.forEach((f,i)=>beep(f,step*1.4,'square',.05,i*step));
 function burst(k){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const b=document.createElement('div');b.className='burst '+k;const cols=k==='y'?['#ff7a1a','#ffb36b','#fff1e2','#ff9a4d']:['#8a8d9a','#50525e','#f2f3f6','#666977'];b.innerHTML=Array.from({length:28},(_,i)=>{const a=Math.random()*Math.PI*2,r=120+Math.random()*220;return `<i style="--dx:${(Math.cos(a)*r).toFixed(0)}px;--dy:${(Math.sin(a)*r).toFixed(0)}px;--c:${cols[i%4]};--s:${6+Math.random()*10|0}px"></i>`}).join('');$('deck').appendChild(b);setTimeout(()=>b.remove(),900)}
 function pop(txt,cls){const d=document.createElement('div');d.className='pop '+cls;d.textContent=txt;$('deck').appendChild(d);setTimeout(()=>d.remove(),900)}
 function media(x){
@@ -626,7 +620,7 @@ function vote(v){
   if(hls){hls.destroy();hls=null}
   c.querySelector('video')?.pause();
   c.classList.add(v==='y'?'goR':'goL');
-  if(v==='y'){tune([523,659,784,1047],.07);pop('Guad','py');burst('y')}else{tune([330,247,165],.08);pop('Glump','pn');burst('n');$('deck').classList.remove('shake');void $('deck').offsetWidth;$('deck').classList.add('shake')}
+  if(v==='y'){pop('Guad','py');burst('y')}else{pop('Glump','pn');burst('n');$('deck').classList.remove('shake');void $('deck').offsetWidth;$('deck').classList.add('shake')}
   $('nY').parentElement.classList.toggle('bump',v==='y');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   setTimeout(deal,reduce?0:420);
@@ -685,7 +679,7 @@ $('spin').addEventListener('click',()=>{
   const sq=reduce?[[end,0]]:seq(ts.length,seed,end);let i=0,cur=-1;
   const step=()=>{
     const [n,delay]=sq[i++];
-    ts[cur]?.classList.remove('hit');cur=n;ts[cur].classList.add('hit');beep(300+Math.min(delay,400)*1.4,.05);
+    ts[cur]?.classList.remove('hit');cur=n;ts[cur].classList.add('hit');
     if(i>=sq.length)return setTimeout(()=>finish(ts[cur]),reduce?0:700);
     setTimeout(step,sq[i][1]);
   };
@@ -695,7 +689,6 @@ function finish(t){
   t.classList.remove('hit');t.classList.add('won');$('grid').classList.remove('run');
   const x=byId[t.dataset.id],d=DET[x.game||x.id]||{};
   votes[x.id]='x';played[x.id]=today();store.set('dr-votes',votes);store.set('dr-played',played);
-  tune([523,659,784,1047,784,1047,1319],.11);
   const conf=matchMedia('(prefers-reduced-motion: reduce)').matches?'':Array.from({length:60},(_,i)=>`<i style="--x:${Math.random()*100}vw;--d:${(Math.random()*1.5+1.2).toFixed(2)}s;--w:${(Math.random()*.6).toFixed(2)}s;--c:${['#ff7a1a','#ffffff','#ffb36b','#fff1e2'][i%4]}"></i>`).join('');
   $('win').innerHTML=`<div class="conf">${conf}</div><div class="box" role="dialog" aria-label="Gewinner"><div class="wl">Winner</div>${img(x)}<h2>${esc(name(x))}</h2><p>${esc((d.dev||[]).join(', ')||'Wird jetzt gespielt!')}</p>
     <div class="acts">${link(x)?`<a href="${esc(link(x))}" target="_blank" rel="noopener">${isApp(x.id)?'Demo auf Steam':'Zum Game'}</a>`:''}<button type="button" id="back" data-id="${esc(x.id)}">Doch zurück in den Topf</button><button type="button" id="again">Weiter</button></div></div>`;
@@ -713,8 +706,6 @@ $('ghgo').addEventListener('click',async()=>{const token=$('ghkey').value.trim()
     if(!c.gist){const r=await cloud.api('/gists',{method:'POST',body:JSON.stringify({description:'DEMOuntag Speicher',public:false,files:{'demountag.json':{content:JSON.stringify(cloud.state())}}})});if(!r.ok)throw new Error(r.status);c.gist=(await r.json()).id;cloud.save(c)}
     else await cloud.push();
     $('ghkey').value='';obsUrl();cloudStatus('ok')}catch(e){localStorage.removeItem('dr-gh');$('ghstate').textContent='⚠ Schlüssel passt nicht ('+e.message+'). Hat er das Häkchen bei „gist“?'}});$('obscopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('obsurl').value);$('obscopy').textContent='Kopiert!'}catch(e){$('obsurl').select()}setTimeout(()=>$('obscopy').textContent='Kopieren',1500)})}
-const sndUI=()=>{$('snd').textContent=sound?'♪ Sound an':'♪ Sound aus';$('snd').setAttribute('aria-pressed',sound)};sndUI();
-$('snd').addEventListener('click',()=>{sound=!sound;store.set('dr-sound',sound);sndUI();beep(880)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('win').hidden)closeWin()});
 
 /* Meine Games */
