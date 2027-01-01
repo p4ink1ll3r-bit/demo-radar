@@ -25,10 +25,13 @@ jobs:
         env:
           SWIPE_MONTH: ${{ inputs.swipe_month || vars.SWIPE_MONTH }}
         run: python scripts/update.py
+      - name: Verzeichnis aller Demos für die Eigene Liste
+        continue-on-error: true
+        run: python scripts/katalog.py
       - name: Änderungen speichern
         run: |
           git config user.name "demo-radar-bot"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data.js data/details.json
+          git add data.js data/details.json katalog
           git diff --cached --quiet || git commit -m "Demos aktualisiert $(date +%F)"
           git push

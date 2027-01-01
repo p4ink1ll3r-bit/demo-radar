@@ -7,6 +7,7 @@ Sammelt neue Spiel-Demos auf Steam und zeigt sie auf einer Webseite:
 - **Randomizer:** alle gelikten Games als Titelbilder; der Rahmen springt zufällig durch und bleibt auf einem Game stehen; das gezogene Game wandert automatisch zu „Gespielt“
 - **OBS:** `obs.html?gist=…&key=…` als Browserquelle (1920×1080) zeigt Topf und Auslosung live. Likes und Ziehungen liegen in einem privaten GitHub-Gist (Schlüssel nur mit Recht „gist“); die Adresse steht im Reiter Auslosung unter „Im Stream zeigen“.
 - **Meine Games:** Listen für Gelikt, Gespielt und Nicht gelikt, Games lassen sich zwischen den Listen verschieben
+- **Eigene Liste:** Titelsuche über alle Demos auf Steam, Vorschau mit Trailer und Genres, hinzugefügte Games kommen in die Liste und in den Topf; was fehlt, lässt sich selbst eintragen (noch nicht in OBS)
 
 ## Aktualisierung
 
@@ -19,3 +20,5 @@ Manuell: Reiter **Actions** → **Demos aktualisieren** → **Run workflow**. Do
 - `data.js` – die Demo-Daten (wird vom Update erzeugt)
 - `data/details.json` – Zwischenspeicher für Screenshots und Trailer
 - `scripts/update.py` – holt die Daten von Steam
+- `scripts/katalog.py` – baut `katalog/`, das Verzeichnis aller Steam-Demos für die Eigene Liste (Steam erlaubt keine direkten Abfragen aus dem Browser)
+- `theme/eigene.css` – Aussehen der Eigenen Liste
