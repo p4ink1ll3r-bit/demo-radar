@@ -20,6 +20,11 @@ Manuell: Reiter **Actions** → **Demos aktualisieren** → **Run workflow**. Do
 - `data.js` – die Demo-Daten (wird vom Update erzeugt)
 - `data/details.json` – Zwischenspeicher für Screenshots und Trailer
 - `scripts/update.py` – holt die Daten von Steam
-- `scripts/katalog.py` – baut `katalog/`, das Verzeichnis aller Steam-Demos für die Eigene Liste, und nimmt Demos heraus, die es auf Steam nicht mehr gibt (Steam erlaubt keine direkten Abfragen aus dem Browser)
+- `scripts/katalog.py` – baut `katalog/`, das Verzeichnis aller Steam-Demos für die Eigene Liste, nimmt Demos heraus, die es auf Steam nicht mehr gibt, und merkt sich, welche Englisch und Deutsch können („Entdecken“ zeigt nur Demos mit Englisch) (Steam erlaubt keine direkten Abfragen aus dem Browser)
 - `theme/eigene.css` – Aussehen der Eigenen Liste
 - `theme/neon.css` – Neon-Design passend zum Logo (wird zuletzt geladen), `theme/icon.svg` – Symbol im Browser-Tab
+- `scripts/uebersetzen.mjs` – übersetzt Beschreibungen ohne deutsche Fassung (Zwischenspeicher: `data/uebersetzt.json`)
+
+## Handy und PC verbinden
+
+Unter „Meine Games“ > „Handy und PC verbinden“ einmal den GitHub-Schlüssel (nur Recht „gist“) eintragen und am zweiten Gerät den QR-Code scannen. Beide gleichen sich über denselben privaten Gist ab (`demountag.json`): beim Öffnen, nach jeder Änderung und alle 15 Sekunden. Pro Game gewinnt die neuere Änderung (`dr-t`). `lib/qrcode.js`: qrcode-generator 1.4.4, MIT.
