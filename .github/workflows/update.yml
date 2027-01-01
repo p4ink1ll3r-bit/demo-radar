@@ -26,7 +26,6 @@ jobs:
           SWIPE_MONTH: ${{ inputs.swipe_month || vars.SWIPE_MONTH }}
         run: python scripts/update.py
       - name: Verzeichnis aller Demos für die Eigene Liste
-        continue-on-error: true
         run: python scripts/katalog.py
       - name: Änderungen speichern
         run: |
