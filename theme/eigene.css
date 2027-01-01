@@ -38,3 +38,5 @@
 .ci .acts.pa{gap:10px;flex-wrap:wrap;padding:16px}
 .ci .acts.pa .ab{width:auto;height:auto;min-height:44px;font:600 14px var(--f)!important;color:var(--ink)!important;background:var(--bg)!important;border:1px solid var(--line)!important;border-radius:999px!important;box-shadow:none!important;transform:none}
 .ci .acts.pa .ab.in{color:var(--yes)!important;border-color:var(--yes)!important}
+#gone{background:var(--panel);border-bottom:1px solid var(--line)}
+#gone .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:12px}

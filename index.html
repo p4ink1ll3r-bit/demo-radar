@@ -312,6 +312,8 @@ h1{font-weight:900!important;letter-spacing:-.03em!important}
   <button type="button" id="tab-list" aria-selected="false" data-v="list">Alle Demos</button>
 </div></nav>
 
+<div class="band" id="gone" role="status" hidden><div class="wrap"><span id="gonet"></span><button class="btn" id="gonex" type="button">Okay</button></div></div>
+
 <section id="list-view" class="band"><div class="wrap">
   <h1 id="lh">Demos der letzten 3 Monate</h1>
   <p class="sub" id="lsub">Alle neuen Spiel-Demos auf Steam. Klick auf einen Balken, um nur diesen Tag zu sehen.</p>
@@ -416,7 +418,7 @@ const cloud={
   async pull(){const c=this.cfg();if(!c.token||!c.gist)return null;const r=await this.api('/gists/'+c.gist);if(!r.ok)throw new Error(r.status);const g=await r.json();const f=g.files['demountag.json'];return JSON.parse(f.truncated?await (await fetch(f.raw_url)).text():f.content)}
 };
 function cloudStatus(t){const el=document.getElementById('ghstate');if(el)el.textContent=t==='ok'?'● verbunden, gespeichert':t==='off'?'○ nicht verbunden':'⚠ Fehler beim Speichern ('+t+')'}
-(async()=>{try{const r=await cloud.pull();if(!r)return;const local=+localStorage.getItem('dr-updated')||0;if((r.updated||0)>local&&!sessionStorage.getItem('dr-pulled')){SYNC_KEYS.forEach(k=>{if(r[k]||(k!=='dr-games'&&k!=='dr-own'))localStorage.setItem(k,JSON.stringify(r[k]||{}))});localStorage.setItem('dr-updated',r.updated);sessionStorage.setItem('dr-pulled','1');location.reload()}else if(local>(r.updated||0)||!r['dr-games'])cloud.push();else cloudStatus('ok')}catch(e){cloudStatus('err')}})();
+const synced=(async()=>{try{const r=await cloud.pull();if(!r)return true;const local=+localStorage.getItem('dr-updated')||0;if((r.updated||0)>local&&!sessionStorage.getItem('dr-pulled')){SYNC_KEYS.forEach(k=>{if(r[k]||(k!=='dr-games'&&k!=='dr-own'))localStorage.setItem(k,JSON.stringify(r[k]||{}))});localStorage.setItem('dr-updated',r.updated);sessionStorage.setItem('dr-pulled','1');location.reload();return false}else if(local>(r.updated||0)||!r['dr-games'])cloud.push();else cloudStatus('ok');return true}catch(e){cloudStatus('err');return false}})();
 const MON=['Jan.','Feb.','März','Apr.','Mai','Juni','Juli','Aug.','Sep.','Okt.','Nov.','Dez.'];
 const fmt=d=>{const[y,m,t]=d.split('-');return `${+t}. ${MON[m-1]}`};
 const pf=p=>[p.includes('w')?'Win':'',p.includes('m')?'Mac':'',p.includes('l')?'Linux':''].filter(Boolean).join(' · ');
@@ -821,7 +823,25 @@ $('of').addEventListener('submit',async e=>{
   $('of').reset();$('oq').value='';ownSearch();$('oi').textContent=`„${title}“ ist in deiner Liste.`;
 });
 
+/* Demos, die es auf Steam nicht mehr gibt, aus Topf und Eigener Liste nehmen.
+   ids.json entsteht beim wöchentlichen Update; erst nach dem Online-Abgleich, damit nichts Neueres überschrieben wird. */
+async function sweep(){
+  const ids=()=>[...new Set([...Object.keys(own),...Object.keys(votes).filter(id=>votes[id]==='y')])].filter(isApp);
+  if(!ids().length)return;
+  let ok;try{const r=await fetch('katalog/ids.json',{cache:'no-cache'});if(!r.ok)return;let n=0;ok=new Set((await r.json()).map(d=>String(n+=d)))}catch(e){return}
+  if(ok.size<10000||spinning)return;
+  const gone=ids().filter(id=>!ok.has(id));if(!gone.length)return;
+  const names=gone.map(id=>byId[id]?name(byId[id]):'').filter(Boolean);
+  for(const id of gone){delete own[id];if(votes[id]==='y')delete votes[id]}
+  store.set('dr-own',own);store.set('dr-votes',votes);sendPot();syncBtns();
+  if(!$('v-rand').hidden)tiles();if(!$('v-mine').hidden)mine();if(!$('v-own').hidden)ownList();if(!$('v-swipe').hidden)score();
+  if(!names.length)return;
+  $('gonet').textContent=(names.length===1?'Auf Steam nicht mehr verfügbar und deshalb entfernt: ':`${names.length} Demos gibt es auf Steam nicht mehr, sie wurden entfernt: `)+names.join(', ');$('gone').hidden=false;
+}
+$('gonex').addEventListener('click',()=>{$('gone').hidden=true});
+
 show(fromHash());
+synced.then(ok=>{if(ok)sweep()});
 }
 </script>
 </body>

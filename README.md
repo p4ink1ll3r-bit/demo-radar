@@ -20,5 +20,5 @@ Manuell: Reiter **Actions** → **Demos aktualisieren** → **Run workflow**. Do
 - `data.js` – die Demo-Daten (wird vom Update erzeugt)
 - `data/details.json` – Zwischenspeicher für Screenshots und Trailer
 - `scripts/update.py` – holt die Daten von Steam
-- `scripts/katalog.py` – baut `katalog/`, das Verzeichnis aller Steam-Demos für die Eigene Liste (Steam erlaubt keine direkten Abfragen aus dem Browser)
+- `scripts/katalog.py` – baut `katalog/`, das Verzeichnis aller Steam-Demos für die Eigene Liste, und nimmt Demos heraus, die es auf Steam nicht mehr gibt (Steam erlaubt keine direkten Abfragen aus dem Browser)
 - `theme/eigene.css` – Aussehen der Eigenen Liste
