@@ -3,7 +3,7 @@
    Leuchten bekommt nur, was wichtig ist: Logo, ein Wort je Überschrift, aktiver Reiter, Like, Auslosen, Gewinner. */
 :root{--bg:#0d0d11;--panel:#15161c;--line:#2a2b34;--ink:#f2f3f6;--ink2:#c9cbd4;--mute:#9497a4;--acc:#ff7a1a;--acc2:#ff7a1a;--yes:#ff8f3d;--no:#f2f3f6;--on-acc:#1a0d04;--warm:#fff1e2;--r:12px;--f:'Outfit',sans-serif;--fh:'Oswald',sans-serif;--fs:'Dancing Script',cursive;
   --glow:0 0 2px #ff9a4d,0 0 9px #ff7a1a,0 0 24px #ff6a00b0;
-  --swash:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 372 30' preserveAspectRatio='none'%3E%3Cpath d='M370 12C222 -8 111 -2 2 22C130 8 222 8 336 22' fill='none' stroke='%23fff1e2' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' vector-effect='non-scaling-stroke' style='stroke-width:2.2px'/%3E%3C/svg%3E")}
+  --swash:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-8 -6 390 36' preserveAspectRatio='none'%3E%3Cpath d='M370 12C222 -8 111 -2 2 22C130 8 222 8 336 22' fill='none' stroke='%23fff1e2' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' vector-effect='non-scaling-stroke' style='stroke-width:2.2px'/%3E%3C/svg%3E")}
 html body{background:radial-gradient(900px 420px at 18% -60px,#3a1a0780,transparent 70%),var(--bg)!important;font-weight:400}
 .wrap{max-width:clamp(1320px,82vw,1680px)}
 
@@ -13,12 +13,13 @@ nav>.wrap{gap:6px!important;min-height:112px;flex-wrap:nowrap!important}
 .logo{display:block!important;flex:none;width:auto!important;margin:0 auto 0 0!important;animation:none!important}
 .logo svg{display:block;width:266px;height:auto;overflow:visible}
 .neon{filter:drop-shadow(0 0 2px #ff9a4d) drop-shadow(0 0 7px #ff7a1a) drop-shadow(0 0 20px #ff6a00)}
-/* Linien unter „Moun“ so kräftig wie die unter den Reitern (2,2px) */
-.logo .neon path[stroke]{stroke-width:6.2px}
+/* Schrift und Linien im Logo sind eigene Ebenen; die Linien leuchten kräftiger, weil sie so dünn sind */
+.logo{position:relative;isolation:isolate}.logo .neon{position:absolute;left:0;top:0}
+.logo .strich{z-index:-1;filter:drop-shadow(0 0 2px #ff9a4d) drop-shadow(0 0 5px #ff7a1a) drop-shadow(0 0 9px #ff7a1a)}
 nav button{position:relative;font:500 17px/1 var(--fh)!important;letter-spacing:.035em!important;text-transform:uppercase;min-height:56px;padding:0 16px!important;color:var(--mute)!important;border:0!important;border-radius:8px!important;white-space:nowrap}
 nav button:hover{color:var(--ink)!important;background:none!important}
 nav button[aria-selected=true]{color:var(--warm)!important;background:none!important}
-nav button[aria-selected=true]::after{content:"";position:absolute;left:12px;right:12px;bottom:3px;height:11px;background:var(--swash) center/100% 100% no-repeat;filter:drop-shadow(0 0 2px #ff9a4d) drop-shadow(0 0 7px #ff7a1a)}
+nav button[aria-selected=true]::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:13px;background:var(--swash) center/100% 100% no-repeat;filter:drop-shadow(0 0 2px #ff9a4d) drop-shadow(0 0 7px #ff7a1a)}
 
 /* Überschriften: Block plus ein Wort in Leuchtschrift */
 h1{font:500 40px/1.15 var(--fh)!important;letter-spacing:0!important;text-transform:uppercase;margin:34px 0 4px!important}
