@@ -13,6 +13,8 @@ nav>.wrap{gap:6px!important;min-height:112px;flex-wrap:nowrap!important}
 .logo{display:block!important;flex:none;width:auto!important;margin:0 auto 0 0!important;animation:none!important}
 .logo svg{display:block;width:266px;height:auto;overflow:visible}
 .neon{filter:drop-shadow(0 0 2px #ff9a4d) drop-shadow(0 0 7px #ff7a1a) drop-shadow(0 0 20px #ff6a00)}
+/* Linien unter „Moun“ so kräftig wie die unter den Reitern (2,2px) */
+.logo .neon path[stroke]{stroke-width:6.2px}
 nav button{position:relative;font:500 17px/1 var(--fh)!important;letter-spacing:.035em!important;text-transform:uppercase;min-height:56px;padding:0 16px!important;color:var(--mute)!important;border:0!important;border-radius:8px!important;white-space:nowrap}
 nav button:hover{color:var(--ink)!important;background:none!important}
 nav button[aria-selected=true]{color:var(--warm)!important;background:none!important}
