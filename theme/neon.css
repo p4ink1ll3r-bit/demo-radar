@@ -13,9 +13,10 @@ nav>.wrap{gap:6px!important;min-height:112px;flex-wrap:nowrap!important}
 .logo{display:block!important;flex:none;width:auto!important;margin:0 auto 0 0!important;animation:none!important}
 .logo svg{display:block;width:266px;height:auto;overflow:visible}
 .neon{filter:drop-shadow(0 0 2px #ff9a4d) drop-shadow(0 0 7px #ff7a1a) drop-shadow(0 0 20px #ff6a00)}
-/* Schrift und Linien im Logo sind eigene Ebenen; die Linien leuchten kräftiger, weil sie so dünn sind */
-.logo{position:relative;isolation:isolate}.logo .neon{position:absolute;left:0;top:0}
-.logo .strich{z-index:-1;filter:drop-shadow(0 0 2px #ff9a4d) drop-shadow(0 0 5px #ff7a1a) drop-shadow(0 0 9px #ff7a1a)}
+/* Striche unter „Moun“: dasselbe Bild und derselbe Schein wie unter dem aktiven Reiter (Safari zeichnet filter in einem SVG nicht) */
+.logo{position:relative;isolation:isolate}
+.logo::before,.logo::after{content:"";position:absolute;left:72.4px;top:74.8px;width:138.3px;height:13px;background:var(--swash) center/100% 100% no-repeat}
+.logo::before{z-index:-1;filter:drop-shadow(0 0 2px #ff9a4d) drop-shadow(0 0 7px #ff7a1a)}
 nav button{position:relative;font:500 17px/1 var(--fh)!important;letter-spacing:.035em!important;text-transform:uppercase;min-height:56px;padding:0 16px!important;color:var(--mute)!important;border:0!important;border-radius:8px!important;white-space:nowrap}
 nav button:hover{color:var(--ink)!important;background:none!important}
 nav button[aria-selected=true]{color:var(--warm)!important;background:none!important}
