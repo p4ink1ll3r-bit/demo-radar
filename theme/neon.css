@@ -135,10 +135,10 @@ input:focus-visible,select:focus-visible{outline-offset:0}
 @media(prefers-reduced-motion:reduce){.logo .neon{animation:none}}
 .lk{display:grid!important;grid-template-columns:auto auto 46px 78px;justify-items:start}
 .lk .ab{justify-self:end}
-/* Topf: nur leicht verschwommen, das Game unter dem Rahmen wird klarer und heller */
-.tile img,.tile span{filter:blur(2px) brightness(.85)}
-.grid.run .tile img,.grid.run .tile span{filter:blur(2px) brightness(.6)}
-.grid.run .tile.hit img,.grid.run .tile.hit span{filter:blur(1px) brightness(1.15)}
+/* Topf: Titelbilder leicht verschwommen, Motiv erkennbar, Titel kaum lesbar; das Game unter dem Rahmen wird heller */
+.tile img,.tile span{filter:blur(4px) brightness(.85)}
+.grid.run .tile img,.grid.run .tile span{filter:blur(4px) brightness(.6)}
+.grid.run .tile.hit img,.grid.run .tile.hit span{filter:blur(3px) brightness(1.15)}
 .grid .tile.won img,.grid .tile.won span{filter:none}
 /* Logo bleibt bei der Auslosung oben links stehen, auch beim Scrollen und über dem Gewinner */
 body:has(#v-rand:not([hidden])) nav{position:sticky!important;top:0;z-index:11;background:#0d0d11f2!important}
