@@ -164,6 +164,3 @@ body:has(#win:not([hidden])) nav button{visibility:hidden}
 .stars button:focus-visible{outline:2px solid var(--warm);outline-offset:-4px;border-radius:8px}
 #v-mine .plist img{width:240px}
 #v-mine .plist td:nth-child(2) a,#v-mine .plist td:nth-child(2) b{font-size:18px}
-/* Passend zu den Sternen */
-.fit{margin-top:8px;font:500 15px var(--f);color:var(--acc)}
-.card .tags span.hit{color:var(--acc)!important}
