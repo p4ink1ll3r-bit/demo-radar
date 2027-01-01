@@ -49,3 +49,9 @@
 #lk .obsrow{flex-wrap:wrap}
 #lkimg{width:min(280px,80vw);background:#fff;border-radius:12px;overflow:hidden;margin-top:14px}
 #lkimg svg{display:block;width:100%;height:auto}
+/* Meine Games: Bild und Titel öffnen das Infofenster */
+.vt{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%}
+.vt:hover b{color:var(--acc)}
+.vt:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.plist .ov{width:240px;border-radius:var(--r);overflow:hidden}
+@media(max-width:760px){.plist .ov{width:100%}}
