@@ -69,18 +69,19 @@ h1{font:800 46px/1 Inter,sans-serif!important;color:var(--ink)!important;text-sh
 /* Neon-Design wie theme/neon.css, nur für 1920x1080 */
 :root{--bg:#0d0d11;--ink:#f2f3f6;--mute:#9497a4;--line:#2a2b34;--warm:#fff1e2;--glow:0 0 3px #ff9a4d,0 0 14px #ff7a1a,0 0 38px #ff6a00b0}
 body{font-family:Outfit,sans-serif!important;background:radial-gradient(1200px 560px at 50% -80px,#3a1a0799,transparent 70%),#0d0d11!important}
-header{top:34px!important}
-.logo{display:block!important}
-.logo svg{display:block;width:500px;margin:0 auto;overflow:visible}
+header{top:62px!important;left:auto!important;right:90px!important;text-align:right!important}
+/* Logo oben links, auch über dem Gewinner-Fenster */
+.logo{display:block!important;position:fixed;left:70px;top:40px;z-index:12}
+.logo svg{display:block;width:410px;overflow:visible}
 .neon{filter:drop-shadow(0 0 3px #ff9a4d) drop-shadow(0 0 12px #ff7a1a) drop-shadow(0 0 34px #ff6a00)}
-h1{font:500 50px/1 Oswald,sans-serif!important;letter-spacing:0!important;text-transform:uppercase;margin-top:24px!important}
+h1{font:500 50px/1 Oswald,sans-serif!important;letter-spacing:0!important;text-transform:uppercase;margin-top:0!important}
 h1 em{font:600 1.32em/.8 'Dancing Script',cursive;text-transform:none;color:var(--warm);text-shadow:var(--glow)}
 .sub{font:300 26px/1.2 Outfit,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:var(--mute)!important;margin-top:12px!important;min-height:32px}
-#grid{top:356px;bottom:60px}
+#grid{top:236px;bottom:60px}
 .tile{border-radius:14px;border-width:2px!important;background:#15161c!important}
-.tile img{filter:blur(9px) brightness(.55) saturate(.7)}
+.tile img{filter:blur(3px) brightness(.8)}
 .tile.hit,.tile.won{border-color:var(--warm)!important;box-shadow:0 0 12px #ff7a1a,0 0 54px #ff6a00!important}
-.tile.hit img{filter:blur(5px) brightness(1.15)}.tile.won img{filter:none}
+.tile.hit img{filter:blur(1px) brightness(1.15)}.tile.won img{filter:none}
 .empty{font:300 34px Outfit,sans-serif!important}
 .win{background:#0d0d11e0!important}
 .box{border:3px solid var(--warm)!important;box-shadow:0 0 16px #ff7a1a,0 0 110px #ff6a0099,0 40px 120px #000c!important;background:#15161c!important}
@@ -127,7 +128,7 @@ function render(ids){
   pot=ids.filter(id=>all[id]);
   const n=pot.length,cols=Math.max(3,Math.min(8,Math.ceil(Math.sqrt(n*1.9))));
   const rows=Math.max(1,Math.ceil(n/cols));
-  const w=Math.min((1740-(cols-1)*22)/cols,((650-(rows-1)*22)/rows)*460/215);
+  const w=Math.min((1740-(cols-1)*22)/cols,((740-(rows-1)*22)/rows)*460/215);
   $('grid').style.gridTemplateColumns=`repeat(${cols},${Math.floor(w)}px)`;
   $('grid').innerHTML=pot.map(id=>`<div class="tile" data-id="${esc(id)}"><img src="${esc(head(all[id]))}" alt=""></div>`).join('');
   $('empty').hidden=n>0;
