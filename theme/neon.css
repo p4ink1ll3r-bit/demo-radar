@@ -133,10 +133,11 @@ input:focus-visible,select:focus-visible{outline-offset:0}
 @media(prefers-reduced-motion:reduce){.logo .neon{animation:none}}
 .lk{display:grid!important;grid-template-columns:auto auto 46px 78px;justify-items:start}
 .lk .ab{justify-self:end}
-/* Topf: Titelbilder nur ganz leicht verschwommen (10 % der früheren 7 px); das Game unter dem Rahmen wird heller */
-.tile img,.tile span{filter:blur(.7px)}
-.grid.run .tile img,.grid.run .tile span{filter:blur(.7px) brightness(.7)}
-.grid.run .tile.hit img,.grid.run .tile.hit span{filter:brightness(1.1)}
+/* Topf: vor dem Auslosen ganz scharf. Beim Auslosen wird alles dunkel, nur das Game im Rahmen leuchtet */
+.tile img,.tile span{filter:none}
+.grid.run .tile img,.grid.run .tile span{filter:blur(.7px) brightness(.35)}
+.grid.run .tile.hit{transform:scale(1.1)}
+.grid.run .tile.hit img,.grid.run .tile.hit span{filter:brightness(1.15);transition:none}
 .grid .tile.won img,.grid .tile.won span{filter:none}
 /* Logo bleibt bei der Auslosung oben links stehen, auch beim Scrollen und über dem Gewinner */
 body:has(#v-rand:not([hidden])) nav{position:sticky!important;top:0;z-index:11;background:#0d0d11f2!important}

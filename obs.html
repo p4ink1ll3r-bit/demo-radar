@@ -79,9 +79,10 @@ h1 em{font:600 1.32em/.8 'Dancing Script',cursive;text-transform:none;color:var(
 .sub{font:300 26px/1.2 Outfit,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:var(--mute)!important;margin-top:12px!important;min-height:32px}
 #grid{top:236px;bottom:60px}
 .tile{border-radius:14px;border-width:2px!important;background:#15161c!important}
-.tile img{filter:blur(var(--bl,.7px)) brightness(.9)}
+.tile img{filter:none}
+#grid.run .tile img{filter:blur(var(--bl,.7px)) brightness(.35)}
 .tile.hit,.tile.won{border-color:var(--warm)!important;box-shadow:0 0 12px #ff7a1a,0 0 54px #ff6a00!important}
-.tile.hit img{filter:brightness(1.1)}.tile.won img{filter:none}
+#grid.run .tile.hit{transform:scale(1.12)}#grid.run .tile.hit img{filter:brightness(1.15);transition:none}#grid.run .tile.won img{filter:none}
 .empty{font:300 34px Outfit,sans-serif!important}
 .win{background:#0d0d11e0!important}
 .box{border:3px solid var(--warm)!important;box-shadow:0 0 16px #ff7a1a,0 0 110px #ff6a0099,0 40px 120px #000c!important;background:#15161c!important}
@@ -127,6 +128,7 @@ const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.i
 function seq(n,seed,end){const r=rng(seed),out=[];let cur=-1,delay=45;for(;;){let k;do{k=Math.floor(r()*n)}while(k===cur&&n>1);if(delay>380)k=end;out.push([k,delay]);cur=k;if(k===end&&delay>380)break;delay*=delay<120?1.06:1.12}return out}
 
 function render(ids){
+  $('grid').classList.remove('run');
   pot=ids.filter(id=>all[id]);
   const n=pot.length,cols=Math.max(3,Math.min(8,Math.ceil(Math.sqrt(n*1.9))));
   const rows=Math.max(1,Math.ceil(n/cols));
@@ -140,7 +142,7 @@ function render(ids){
 function spin(m){
   if(spinning)return;
   clearTimeout(hideT);$('win').hidden=true;
-  render(m.ids);spinning=true;
+  render(m.ids);spinning=true;$('grid').classList.add('run');
   const ts=[...$('grid').querySelectorAll('.tile')];if(!ts.length){spinning=false;return}
   const sq=seq(ts.length,m.seed,m.end);let i=0,cur=-1;
   $('sub').textContent='Die Auslosung läuft …';
@@ -160,7 +162,7 @@ function win(t){
     const conf=Array.from({length:90},(_,i)=>`<i style="--x:${Math.random()*1920}px;--d:${(Math.random()*1.6+1.4).toFixed(2)}s;--w:${(Math.random()*.8).toFixed(2)}s;--c:${['#ff7a1a','#ffffff','#ffb36b','#fff1e2'][i%4]}"></i>`).join('');
     $('win').innerHTML=`<div class="conf">${conf}</div><div class="box"><div class="wl">Winner</div><img src="${esc(head(x))}" data-app="${esc(x.id)}" alt=""><h2>${esc(name(x))}</h2><p>${esc((d.dev||[]).join(', '))}</p></div>`;
     $('win').hidden=false;spinning=false;$('sub').textContent='Viel Spaß!';
-    hideT=setTimeout(()=>{$('win').hidden=true},30000);
+    hideT=setTimeout(()=>{$('win').hidden=true;$('grid').classList.remove('run')},30000);
   },1400);
 }
 function handle(raw,live){
