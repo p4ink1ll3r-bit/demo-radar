@@ -302,7 +302,7 @@ select:hover,input:hover,.btn:hover{border-color:var(--cy)}
 <style>:root{color-scheme:dark;--bg:#0e0f13;--panel:#16181e;--line:#262a33;--ink:#eceef2;--ink2:#c3c7d0;--mute:#8a909c;--acc:#ff7a1a;--acc2:#ff7a1a;--cy:#ff7a1a;--orange:#ff7a1a;--yes:#3ccf7c;--no:#f2555a;--on-acc:#fff;--on-ink:#0e0f13;--hover:#ffffff0d;--shadow:#00000080;--r:14px;--rp:999px;--f:'Inter',sans-serif;--fh:'Inter',sans-serif}
 h1{font-weight:900!important;letter-spacing:-.03em!important}
 .logo{margin:30px 0 22px!important}</style>
-<link rel="stylesheet" href="theme/neon.css?v=8">
+<link rel="stylesheet" href="theme/neon.css?v=9">
 </head>
 <body>
 <nav class="band"><div class="wrap" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%">
@@ -408,7 +408,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const plain=s=>String(s??'').replace(/&(amp|lt|gt|quot|#0?39|nbsp);/g,(m,k)=>({amp:'&',lt:'<',gt:'>',quot:'"',nbsp:' '}[k]||"'"));
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){if(k==='dr-votes'||k==='dr-own')snap();try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(SYNC_KEYS.includes(k)){try{localStorage.setItem('dr-updated',Date.now())}catch(e){}cloud.later()}}};
 /* Online-Speicher (GitHub Gist) */
-const SYNC_KEYS=['dr-votes','dr-played','dr-liked','dr-own','dr-games'];
+const SYNC_KEYS=['dr-votes','dr-played','dr-liked','dr-own','dr-games','dr-stars'];
 const cloud={
   cfg(){try{return JSON.parse(localStorage.getItem('dr-gh'))||{}}catch(e){return {}}},
   save(c){localStorage.setItem('dr-gh',JSON.stringify(c))},
@@ -420,7 +420,7 @@ const cloud={
   async pull(){const c=this.cfg();if(!c.token||!c.gist)return null;const r=await this.api('/gists/'+c.gist);if(!r.ok)throw new Error(r.status);const g=await r.json();const f=g.files['demountag.json'];return JSON.parse(f.truncated?await (await fetch(f.raw_url)).text():f.content)}
 };
 function cloudStatus(t){const el=document.getElementById('ghstate');if(el)el.textContent=t==='ok'?'● verbunden, gespeichert':t==='off'?'○ nicht verbunden':'⚠ Fehler beim Speichern ('+t+')'}
-const synced=(async()=>{try{const r=await cloud.pull();if(!r)return true;const local=+localStorage.getItem('dr-updated')||0;if((r.updated||0)>local&&!sessionStorage.getItem('dr-pulled')){SYNC_KEYS.forEach(k=>{if(r[k]||(k!=='dr-games'&&k!=='dr-own'))localStorage.setItem(k,JSON.stringify(r[k]||{}))});localStorage.setItem('dr-updated',r.updated);sessionStorage.setItem('dr-pulled','1');location.reload();return false}else if(local>(r.updated||0)||!r['dr-games'])cloud.push();else cloudStatus('ok');return true}catch(e){cloudStatus('err');return false}})();
+const synced=(async()=>{try{const r=await cloud.pull();if(!r)return true;const local=+localStorage.getItem('dr-updated')||0;if((r.updated||0)>local&&!sessionStorage.getItem('dr-pulled')){SYNC_KEYS.forEach(k=>{if(r[k]||!['dr-games','dr-own','dr-stars'].includes(k))localStorage.setItem(k,JSON.stringify(r[k]||{}))});localStorage.setItem('dr-updated',r.updated);sessionStorage.setItem('dr-pulled','1');location.reload();return false}else if(local>(r.updated||0)||!r['dr-games'])cloud.push();else cloudStatus('ok');return true}catch(e){cloudStatus('err');return false}})();
 const MON=['Jan.','Feb.','März','Apr.','Mai','Juni','Juli','Aug.','Sep.','Okt.','Nov.','Dez.'];
 const fmt=d=>{const[y,m,t]=d.split('-');return `${+t}. ${MON[m-1]}`};
 const pf=p=>[p.includes('w')?'Win':'',p.includes('m')?'Mac':'',p.includes('l')?'Linux':''].filter(Boolean).join(' · ');
@@ -430,7 +430,7 @@ const DET=window.DETAILS||{};
 const CDN='https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/';
 const byId=Object.fromEntries(all.map(x=>[x.id,x]));
 let votes=store.get('dr-votes',{}),played=store.get('dr-played',{}),own=store.get('dr-own',{});
-const likedAt=store.get('dr-liked',{});
+const likedAt=store.get('dr-liked',{}),stars=store.get('dr-stars',{}); // stars: Bewertung 1 bis 5 für gespielte Games
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const name=x=>x.title.replace(/\s*\(?Demo\)?$/i,'');
 const isApp=id=>/^\d+$/.test(id);
@@ -718,8 +718,17 @@ $('snd').addEventListener('click',()=>{sound=!sound;store.set('dr-sound',sound);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('win').hidden)closeWin()});
 
 /* Meine Games */
+const starBtns=x=>{const s=stars[x.id]||0;return `<div class="stars" role="group" aria-label="Bewertung für ${esc(name(x))}">${[1,2,3,4,5].map(n=>`<button type="button" data-star="${n}" data-id="${esc(x.id)}" class="${n<=s?'on':''}" aria-pressed="${n===s}" aria-label="${n} von 5 Sternen" title="${n===s?'Bewertung löschen':n+' von 5'}">★</button>`).join('')}</div>`};
+$('mine-body').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-star]');if(!b)return;
+  const id=b.dataset.id,n=+b.dataset.star;
+  if(stars[id]===n)delete stars[id];else stars[id]=n; // gleicher Stern noch einmal: Bewertung löschen
+  store.set('dr-stars',stars);
+  const row=b.parentElement;row.outerHTML=starBtns(byId[id]);
+  document.querySelector(`#mine-body [data-star="${n}"][data-id="${CSS.escape(id)}"]`)?.focus({preventScroll:true});
+});
 function mine(){
-  const groups=[['y','Gelikt, im Topf','Warten auf die Auslosung.'],['x','Gespielt','Wurden schon gezogen.'],['n','Nicht gelikt','Unter „Entdecken“ aussortiert.']];
+  const groups=[['y','Gelikt, im Topf','Warten auf die Auslosung.'],['x','Gespielt','Wurden schon gezogen. Vergib 1 bis 5 Sterne.'],['n','Nicht gelikt','Unter „Entdecken“ aussortiert.']];
   const btn={y:[['n','Doch nicht']],x:[['y','Zurück in den Topf']],n:[['y','Doch liken']]};
   $('mine-body').innerHTML=groups.map(([k,h,sub])=>{
     let l=Object.keys(votes).filter(id=>votes[id]===k&&byId[id]).map(id=>byId[id]);
@@ -727,7 +736,7 @@ function mine(){
     const sec=`<section class="grp"><h2>${h} <b>${l.length}</b></h2><p class="sub">${sub}</p>`;
     const bt=x=>btn[k].map(([to,lb])=>`<button type="button" data-id="${esc(x.id)}" data-to="${to}">${lb}</button>`).join('');
     if(!l.length)return sec+'<p class="rempty">Noch nichts hier.</p></section>';
-    if(k==='x')return sec+`<div class="scroll"><table class="plist"><thead><tr><th></th><th>Game</th><th>Gelikt am</th><th>Gezogen am</th><th></th></tr></thead><tbody>${l.map(x=>`<tr><td>${img(x)}</td><td>${titleLink(x,name(x))}<small>${esc(x.tags.slice(0,3).join(' · '))}</small></td><td>${likedAt[x.id]?esc(fmtDE(likedAt[x.id])):'–'}</td><td>${played[x.id]?esc(fmtDE(played[x.id])):'–'}</td><td class="mb">${bt(x)}</td></tr>`).join('')}</tbody></table></div></section>`;
+    if(k==='x')return sec+`<div class="scroll"><table class="plist"><thead><tr><th></th><th>Game</th><th>Bewertung</th><th>Gelikt am</th><th>Gezogen am</th><th></th></tr></thead><tbody>${l.map(x=>`<tr><td>${img(x)}</td><td>${titleLink(x,name(x))}<small>${esc((x.tags?.length?x.tags:gen(x)).slice(0,3).join(' · '))}</small></td><td>${starBtns(x)}</td><td>${likedAt[x.id]?esc(fmtDE(likedAt[x.id])):'–'}</td><td>${played[x.id]?esc(fmtDE(played[x.id])):'–'}</td><td class="mb">${bt(x)}</td></tr>`).join('')}</tbody></table></div></section>`;
     return sec+`<div class="mgrid g-${k}">${l.map(x=>`<div class="mt">${img(x)}<div class="mi"><div class="mn">${titleLink(x,name(x))}<small>${esc((x.tags?.length?x.tags:gen(x)).slice(0,3).join(' · '))}</small></div><div class="mb">${bt(x)}</div></div></div>`).join('')}</div></section>`;
   }).join('');
 }

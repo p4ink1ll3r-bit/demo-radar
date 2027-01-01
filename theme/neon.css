@@ -156,3 +156,13 @@ body:has(#win:not([hidden])) nav button{visibility:hidden}
 .mgrid .mb{flex:none;margin:0!important}
 .mgrid .mb button{min-height:38px;padding:0 14px}
 .mgrid.g-n .mn a,.mgrid.g-n .mn b{font-size:16px!important}
+/* Gespielt: Bewertung mit 1 bis 5 Sternen */
+.stars{display:flex}
+.stars button{width:36px;height:44px;padding:0;border:0;background:none;color:#3a3c47;font:400 28px/1 var(--f);cursor:pointer;transition:color .12s,transform .12s}
+.stars button.on{color:var(--acc);text-shadow:0 0 14px #ff6a0099}
+.stars:hover button{color:#3a3c47;text-shadow:none}
+.stars button:hover,.stars button:has(~button:hover){color:var(--warm)!important;text-shadow:0 0 6px #ff7a1a,0 0 18px #ff6a00!important}
+.stars button:hover{transform:scale(1.15)}
+.stars button:focus-visible{outline:2px solid var(--warm);outline-offset:-4px;border-radius:8px}
+#v-mine .plist img{width:200px}
+#v-mine .plist td:nth-child(2) a,#v-mine .plist td:nth-child(2) b{font-size:18px}
