@@ -360,7 +360,7 @@ h1{font-weight:900!important;letter-spacing:-.03em!important}
     <p><b>Schritt 1, einmalig:</b> Damit OBS deine Likes aus Chrome bekommt, speichert DEMOuntag sie in einem privaten Gist in deinem GitHub. Dafür brauchst du einen Schlüssel, der nur Gists darf:
       <a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=DEMOuntag" target="_blank" rel="noopener">Schlüssel bei GitHub erstellen</a> (Ablaufdatum z. B. „No expiration“, unten auf „Generate token“, dann den Schlüssel kopieren) und hier einfügen:</p>
     <div class="obsrow"><input id="ghkey" type="password" autocomplete="off" placeholder="ghp_… einfügen" aria-label="GitHub-Schlüssel"><button class="btn" id="ghgo" type="button">Verbinden</button></div>
-    <p id="ghstate" class="pf">○ nicht verbunden</p>
+    <p id="ghstate" class="pf ghstate">○ nicht verbunden</p>
     <p><b>Schritt 2:</b> In OBS eine <b>Browserquelle</b> hinzufügen, Breite 1920, Höhe 1080, und diese Adresse eintragen.</p>
     <div class="obsrow"><input id="obsurl" readonly aria-label="Adresse für die Browserquelle"><button class="btn" id="obscopy" type="button">Kopieren</button></div>
     <p class="pf">Die Adresse enthält deinen Schlüssel, zeig sie also nicht im Stream und gib sie nicht weiter. Mit <code>&amp;bg=0</code> am Ende wird der Hintergrund durchsichtig. <span id="mainurl" hidden></span></p>
@@ -371,6 +371,20 @@ h1{font-weight:900!important;letter-spacing:-.03em!important}
 <section id="v-mine" class="band" hidden><div class="wrap">
   <h1>Meine <em>Games</em></h1>
   <p class="sub">Alles, was du geswipt und gezogen hast. Mit den Knöpfen verschiebst du ein Game in eine andere Liste.</p>
+  <details class="obs" id="lk"><summary>Handy und PC verbinden</summary>
+    <div id="lkoff">
+      <p>Verbundene Geräte haben denselben Topf, dieselben Likes, „Gespielt“ und dieselbe Eigene Liste. Was schon auf den Geräten ist, wird zusammengelegt.</p>
+      <p><b>Am ersten Gerät:</b> <a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=DEMOuntag" target="_blank" rel="noopener">Schlüssel bei GitHub erstellen</a> (unten auf „Generate token“, dann kopieren) und hier einfügen.<br><b>Am zweiten Gerät:</b> den QR-Code vom ersten scannen oder dessen Link hier einfügen.</p>
+      <div class="obsrow"><input id="lkkey" type="password" autocomplete="off" placeholder="Schlüssel oder Link einfügen" aria-label="GitHub-Schlüssel oder Verbindungslink"><button class="btn" id="lkgo" type="button">Verbinden</button></div>
+    </div>
+    <div id="lkon" hidden>
+      <p>Dieses Gerät ist verbunden. Um ein weiteres dazuzunehmen, scanne dort den QR-Code mit der Kamera oder öffne den Link.</p>
+      <div class="obsrow"><button class="btn" id="lkqr" type="button">QR-Code zeigen</button><button class="btn" id="lkcopy" type="button">Link kopieren</button><button class="btn" id="lkout" type="button">Dieses Gerät trennen</button></div>
+      <div id="lkimg" hidden></div>
+      <p class="pf">QR-Code und Link enthalten deinen Schlüssel. Zeig sie nicht im Stream und gib sie nicht weiter.</p>
+    </div>
+    <p id="lkstate" class="pf ghstate" role="status">○ nicht verbunden</p>
+  </details>
   <div id="mine-body"></div>
 </div></section>
 
@@ -406,21 +420,100 @@ h1{font-weight:900!important;letter-spacing:-.03em!important}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const plain=s=>String(s??'').replace(/&(amp|lt|gt|quot|#0?39|nbsp);/g,(m,k)=>({amp:'&',lt:'<',gt:'>',quot:'"',nbsp:' '}[k]||"'"));
-const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){if(k==='dr-votes'||k==='dr-own')snap();try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(SYNC_KEYS.includes(k)){try{localStorage.setItem('dr-updated',Date.now())}catch(e){}cloud.later()}}};
-/* Online-Speicher (GitHub Gist) */
-const SYNC_KEYS=['dr-votes','dr-played','dr-liked','dr-own','dr-games','dr-stars'];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){if(ID_KEYS.includes(k))stamp(k,v);if(k==='dr-votes'||k==='dr-own')snap();try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(ID_KEYS.includes(k))cloud.later()}};
+/* Online-Speicher (GitHub Gist): gemeinsamer Stand für PC, Handy und OBS.
+   Jede Änderung an einem Game bekommt in dr-t einen Zeitstempel; beim Abgleich gewinnt pro Game die neuere. */
+const ID_KEYS=['dr-votes','dr-played','dr-liked','dr-own','dr-stars'];
+const raw=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return {}}};
+function stamp(k,v){
+  const o=raw(k),t=raw('dr-t'),now=Date.now();let n=0;
+  for(const id of new Set([...Object.keys(o),...Object.keys(v)]))if(o[id]!==v[id]){t[id]=Math.max(now,(t[id]||0)+1);n++}
+  if(n)try{localStorage.setItem('dr-t',JSON.stringify(t))}catch(e){}
+}
+function merge(a,b){
+  const m={'dr-t':{}},ta=a['dr-t']||{},tb=b['dr-t']||{},ids=new Set([...Object.keys(ta),...Object.keys(tb)]);
+  for(const k of ID_KEYS){m[k]={};for(const o of [a,b])for(const id in o[k]||{})ids.add(id)}
+  for(const id of ids){
+    const x=ta[id]||0,y=tb[id]||0;if(x||y)m['dr-t'][id]=Math.max(x,y);
+    for(const k of ID_KEYS){
+      const va=(a[k]||{})[id],vb=(b[k]||{})[id];let v;
+      if(x!==y)v=x>y?va:vb;
+      else if(va===undefined||vb===undefined)v=va??vb;
+      else v=k==='dr-votes'&&(va==='x'||vb==='x')?'x':String(va)>String(vb)?va:vb; // gleich alt: auf allen Geräten dieselbe Wahl
+      if(v!==undefined)m[k][id]=v;
+    }
+  }
+  m['dr-games']={...b['dr-games'],...a['dr-games']};
+  return m;
+}
+const same=(a,b)=>['dr-t',...ID_KEYS].every(k=>{const x=a[k]||{},y=b[k]||{},kx=Object.keys(x);return kx.length===Object.keys(y).length&&kx.every(i=>x[i]===y[i])});
 const cloud={
   cfg(){try{return JSON.parse(localStorage.getItem('dr-gh'))||{}}catch(e){return {}}},
-  save(c){localStorage.setItem('dr-gh',JSON.stringify(c))},
-  spin:null,t:null,
-  state(){const o={updated:+localStorage.getItem('dr-updated')||0,spin:this.spin};SYNC_KEYS.forEach(k=>{try{o[k]=JSON.parse(localStorage.getItem(k))||{}}catch(e){o[k]={}}});return o},
+  save(c){localStorage.setItem('dr-gh',JSON.stringify(c));this.etag='';this.remote=null},
+  spin:null,t:null,etag:'',remote:null,busy:null,
+  state(){const o={};['dr-t',...ID_KEYS,'dr-games'].forEach(k=>{o[k]=raw(k)});return o},
   api(path,opt={}){const c=this.cfg();return fetch('https://api.github.com'+path,{...opt,headers:{'Authorization':'Bearer '+c.token,'Accept':'application/vnd.github+json',...(opt.headers||{})},cache:'no-store'})},
-  async push(){const c=this.cfg();if(!c.token||!c.gist)return;try{const r=await this.api('/gists/'+c.gist,{method:'PATCH',body:JSON.stringify({files:{'demountag.json':{content:JSON.stringify(this.state())}}})});cloudStatus(r.ok?'ok':'err '+r.status)}catch(e){cloudStatus('err')}},
-  later(){clearTimeout(this.t);this.t=setTimeout(()=>this.push(),1200)},
-  async pull(){const c=this.cfg();if(!c.token||!c.gist)return null;const r=await this.api('/gists/'+c.gist);if(!r.ok)throw new Error(r.status);const g=await r.json();const f=g.files['demountag.json'];return JSON.parse(f.truncated?await (await fetch(f.raw_url)).text():f.content)}
+  later(){clearTimeout(this.t);this.t=setTimeout(()=>this.sync(),1200)},
+  /* immer nur ein Abgleich gleichzeitig; kommt währenddessen etwas dazu, folgt noch einer */
+  sync(){
+    if(this.busy)return this.next??=this.busy.then(()=>{this.next=null;return this.sync()});
+    return this.busy=this.run().then(()=>true,e=>{cloudStatus(e.message);return false}).finally(()=>{this.busy=null});
+  },
+  async run(){
+    const c=this.cfg();if(!c.token||!c.gist)return;
+    const r=await this.api('/gists/'+c.gist,{headers:this.etag&&this.remote?{'If-None-Match':this.etag}:{}});
+    if(r.status!==304){
+      if(!r.ok)throw new Error(r.status);
+      const f=(await r.json()).files['demountag.json'];
+      this.remote=f?JSON.parse(f.truncated?await (await fetch(f.raw_url)).text():f.content):{};
+      this.etag=r.headers.get('ETag')||'';
+    }
+    const local=this.state(),far=this.remote,m=merge(local,far);
+    if(!same(m,local)){if(spinning)this.etag='';else applyState(m)}
+    const spin=(far.spin?.at||0)>(this.spin?.at||0)?far.spin:this.spin;
+    const g=spinning?m['dr-games']:raw('dr-games');
+    if(!same(m,far)||spin!==far.spin||Object.keys(g).some(id=>!(far['dr-games']||{})[id])){
+      const next={...m,'dr-games':g,updated:Date.now(),spin};
+      const w=await this.api('/gists/'+c.gist,{method:'PATCH',body:JSON.stringify({files:{'demountag.json':{content:JSON.stringify(next)}}})});
+      if(!w.ok)throw new Error(w.status);
+      this.remote=next;this.etag='';
+    }
+    cloudStatus('ok');
+  },
+  /* v: Schlüssel von GitHub oder der Verbindungslink eines anderen Geräts */
+  async connect(v){
+    const old=localStorage.getItem('dr-gh'),l=/sync=([0-9a-f]+)\.(\w+)/i.exec(v);
+    try{
+      if(l)this.save({gist:l[1],token:l[2]});
+      else{
+        this.save({token:v});
+        let r=await this.api('/gists?per_page=100');if(!r.ok)throw new Error(r.status);
+        let g=(await r.json()).find(x=>x.files['demountag.json']);
+        if(!g){r=await this.api('/gists',{method:'POST',body:JSON.stringify({description:'DEMOuntag Speicher',public:false,files:{'demountag.json':{content:JSON.stringify({...this.state(),updated:Date.now(),spin:null})}}})});if(!r.ok)throw new Error(r.status);g=await r.json()}
+        this.save({token:v,gist:g.id});
+      }
+      await this.run();
+    }catch(e){if(old)localStorage.setItem('dr-gh',old);else localStorage.removeItem('dr-gh');this.etag='';this.remote=null;throw e}
+  }
 };
-function cloudStatus(t){const el=document.getElementById('ghstate');if(el)el.textContent=t==='ok'?'● verbunden, gespeichert':t==='off'?'○ nicht verbunden':'⚠ Fehler beim Speichern ('+t+')'}
-const synced=(async()=>{try{const r=await cloud.pull();if(!r)return true;const local=+localStorage.getItem('dr-updated')||0;if((r.updated||0)>local&&!sessionStorage.getItem('dr-pulled')){SYNC_KEYS.forEach(k=>{if(r[k]||!['dr-games','dr-own','dr-stars'].includes(k))localStorage.setItem(k,JSON.stringify(r[k]||{}))});localStorage.setItem('dr-updated',r.updated);sessionStorage.setItem('dr-pulled','1');location.reload();return false}else if(local>(r.updated||0)||!r['dr-games'])cloud.push();else cloudStatus('ok');return true}catch(e){cloudStatus('err');return false}})();
+function cloudStatus(t){document.querySelectorAll('.ghstate').forEach(el=>{el.textContent=t==='ok'?'● verbunden, gespeichert':t==='off'?'○ nicht verbunden':t==='401'?'⚠ Der GitHub-Schlüssel ist abgelaufen oder ungültig.':t==='404'?'⚠ Der gemeinsame Speicher wurde nicht gefunden.':'⚠ Abgleich gerade nicht möglich ('+t+')'})}
+/* Verbindungslink geöffnet: Zugang übernehmen und gleich aus der Adresszeile nehmen */
+let linkErr='';
+const synced=(async()=>{
+  const h=location.hash;
+  if(h.startsWith('#sync=')){history.replaceState(null,'','#mine');try{await cloud.connect(h);return true}catch(e){linkErr=e.message;return false}}
+  return cloud.sync();
+})();
+/* Stand von einem anderen Gerät übernehmen und die offene Ansicht auffrischen */
+function applyState(m){
+  for(const k of ['dr-t',...ID_KEYS])localStorage.setItem(k,JSON.stringify(m[k]));
+  votes=m['dr-votes'];played=m['dr-played'];own=m['dr-own'];
+  for(const [o,n] of [[likedAt,m['dr-liked']],[stars,m['dr-stars']]]){for(const k in o)delete o[k];Object.assign(o,n)}
+  for(const x of Object.values(m['dr-games'])){if(!byId[x.id])byId[x.id]=x;if(x.det&&!DET[x.game||x.id])DET[x.game||x.id]=x.det}
+  snap();sendPot();syncBtns();
+  if(!$('v-rand').hidden&&$('win').hidden)tiles();if(!$('v-mine').hidden)mine();if(!$('v-own').hidden)ownList();
+  if(!$('v-swipe').hidden){const c=$('deck').querySelector('.card.top');if(!c||(c.dataset.id in votes&&!c.dataset.gone))deal();else score()}
+}
 const MON=['Jan.','Feb.','März','Apr.','Mai','Juni','Juli','Aug.','Sep.','Okt.','Nov.','Dez.'];
 const fmt=d=>{const[y,m,t]=d.split('-');return `${+t}. ${MON[m-1]}`};
 const pf=p=>[p.includes('w')?'Win':'',p.includes('m')?'Mac':'',p.includes('l')?'Linux':''].filter(Boolean).join(' · ');
@@ -488,7 +581,7 @@ function show(v){
 }
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b)show(b.dataset.v)});
 const fromHash=()=>({'#swipe':'swipe','#randomizer':'rand','#rand':'rand','#mine':'mine','#own':'own','#sammlung':'list','#alle':'list'})[location.hash]||'swipe';
-addEventListener('hashchange',()=>show(fromHash()));
+addEventListener('hashchange',()=>location.hash.startsWith('#sync=')?location.reload():show(fromHash()));
 
 /* Sammlung */
 let day='',shown=100;
@@ -671,7 +764,7 @@ function seq(n,seed,end){const r=rng(seed),out=[];let cur=-1,delay=45;for(;;){le
 /* Verbindung zur OBS-Seite */
 let ch=store.get('dr-channel','');if(!ch){ch='demountag-'+Math.random().toString(36).slice(2,12);store.set('dr-channel',ch)}
 const bc=('BroadcastChannel' in window)?new BroadcastChannel('demountag'):null;
-function send(msg){const m=JSON.stringify(msg);try{bc&&bc.postMessage(m)}catch(e){}try{localStorage.setItem('dr-live',m)}catch(e){}if(msg.t==='spin'){cloud.spin=msg;clearTimeout(cloud.t);cloud.push()}}
+function send(msg){const m=JSON.stringify(msg);try{bc&&bc.postMessage(m)}catch(e){}try{localStorage.setItem('dr-live',m)}catch(e){}if(msg.t==='spin'){cloud.spin=msg;clearTimeout(cloud.t);cloud.sync()}}
 const potIds=()=>liked().map(x=>x.id);
 let lastPot='';
 function sendPot(){const ids=potIds().join(',');if(ids===lastPot)return;lastPot=ids;send({t:'pot',ids:potIds()})}
@@ -709,12 +802,23 @@ $('win').addEventListener('click',e=>{
 });
 function closeWin(){$('win').hidden=true;tiles();send({t:'close'})}
 {const obsUrl=()=>{const c=cloud.cfg(),u=new URL('obs.html',location.href);u.search=c.gist?`?gist=${c.gist}&key=${c.token}`:'';$('obsurl').value=c.gist?u.href:'Erst Schritt 1 erledigen';};obsUrl();
-if(cloud.cfg().gist)cloudStatus('ok');
-$('ghgo').addEventListener('click',async()=>{const token=$('ghkey').value.trim();if(!token)return;$('ghstate').textContent='… verbinde';
-  try{const c={token,gist:cloud.cfg().gist||''};cloud.save(c);
-    if(!c.gist){const r=await cloud.api('/gists',{method:'POST',body:JSON.stringify({description:'DEMOuntag Speicher',public:false,files:{'demountag.json':{content:JSON.stringify(cloud.state())}}})});if(!r.ok)throw new Error(r.status);c.gist=(await r.json()).id;cloud.save(c)}
-    else await cloud.push();
-    $('ghkey').value='';obsUrl();cloudStatus('ok')}catch(e){localStorage.removeItem('dr-gh');$('ghstate').textContent='⚠ Schlüssel passt nicht ('+e.message+'). Hat er das Häkchen bei „gist“?'}});$('obscopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('obsurl').value);$('obscopy').textContent='Kopiert!'}catch(e){$('obsurl').select()}setTimeout(()=>$('obscopy').textContent='Kopieren',1500)})}
+const linkUI=()=>{const c=cloud.cfg(),on=!!c.gist;obsUrl();$('lkoff').hidden=on;$('lkon').hidden=!on;if(!on)cloudStatus('off')};linkUI();
+const join=async(field,state)=>{const v=field.value.trim();if(!v)return;state.textContent='… verbinde';try{await cloud.connect(v);field.value='';linkUI();cloudStatus('ok')}catch(e){linkUI();state.textContent=e.message==='401'?'⚠ GitHub nimmt den Schlüssel nicht an.':['403','404'].includes(e.message)?'⚠ Der Schlüssel darf keine Gists speichern. Hat er das Häkchen bei „gist“?':'⚠ Verbinden hat nicht geklappt ('+e.message+').'}};
+$('ghgo').addEventListener('click',()=>join($('ghkey'),$('ghstate')));
+$('lkgo').addEventListener('click',()=>join($('lkkey'),$('lkstate')));
+const syncLink=()=>{const c=cloud.cfg();return location.href.split('#')[0]+`#sync=${c.gist}.${c.token}`};
+$('lkqr').addEventListener('click',async()=>{
+  const q=$('lkimg');if(!q.hidden){q.hidden=true;q.innerHTML='';$('lkqr').textContent='QR-Code zeigen';return}
+  if(!window.qrcode)await new Promise((ok,no)=>{const t=document.createElement('script');t.src='lib/qrcode.js';t.onload=ok;t.onerror=no;document.head.append(t)}).catch(()=>{});
+  if(!window.qrcode){$('lkstate').textContent='⚠ Der QR-Code lädt gerade nicht. Nimm stattdessen den Link.';return}
+  const c=qrcode(0,'M');c.addData(syncLink());c.make();q.innerHTML=c.createSvgTag({cellSize:6,margin:24,scalable:true});q.hidden=false;$('lkqr').textContent='QR-Code verbergen';
+});
+$('lkcopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(syncLink());$('lkcopy').textContent='Kopiert!'}catch(e){$('lkstate').textContent='⚠ Kopieren nicht möglich. Nimm den QR-Code.'}setTimeout(()=>$('lkcopy').textContent='Link kopieren',1500)});
+$('lkout').addEventListener('click',()=>{localStorage.removeItem('dr-gh');cloud.etag='';cloud.remote=null;$('lkimg').hidden=true;$('lkimg').innerHTML='';linkUI()});
+synced.then(()=>{linkUI();if(linkErr){$('lkstate').textContent='⚠ Der Verbindungslink funktioniert nicht ('+linkErr+'). Erzeuge am anderen Gerät einen neuen.';$('lk').open=true}});
+setInterval(()=>{if(!document.hidden&&cloud.cfg().gist)cloud.sync()},15000);
+document.addEventListener('visibilitychange',()=>{if(cloud.cfg().gist)cloud.sync()});
+$('obscopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('obsurl').value);$('obscopy').textContent='Kopiert!'}catch(e){$('obsurl').select()}setTimeout(()=>$('obscopy').textContent='Kopieren',1500)})}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('win').hidden)closeWin()});
 
 /* Meine Games */

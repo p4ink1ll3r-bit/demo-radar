@@ -49,13 +49,15 @@ const save = () => fs.writeFileSync(CACHE, '{\n' + Object.keys(cache).sort().map
 if (todo.length) try {
   const main = createRequire(import.meta.url).resolve('@browsermt/bergamot-translator');
   fs.writeFileSync(join(dirname(main), 'worker', 'package.json'), '{"type":"commonjs"}'); // sonst startet der Worker in neuem Node nicht
-  const {BatchTranslator} = await import('@browsermt/bergamot-translator');
-  const tr = new BatchTranslator({workers: availableParallelism(), batchSize: 8});
+  const {BatchTranslator, TranslatorBacking} = await import('@browsermt/bergamot-translator');
+  const opt = {workers: availableParallelism(), batchSize: 8}, backing = new TranslatorBacking(opt); // behält die Sprachmodelle
   const stop = Date.now() + (+process.env.MINUTEN || 60) * 6e4; let n = 0;
-  for (let i = 0; i < todo.length && Date.now() < stop; i += 400) {
-    await Promise.all(todo.slice(i, i + 400).map(async ([h, t, from]) => {
+  for (let i = 0; i < todo.length && Date.now() < stop; i += 800) {
+    const tr = new BatchTranslator(opt, backing); // regelmäßig neu, sonst läuft der Speicher der Worker voll
+    await Promise.all(todo.slice(i, i + 800).map(async ([h, t, from]) => {
       try {cache[h] = fix((await tr.translate({from, to: 'de', text: t, html: false})).target.text.trim()); n++} catch (e) {console.log('ausgelassen', from, e.message)}
     }));
+    await tr.delete().catch(() => {});
     save(); if (i % 4000 === 0) console.log(n, 'übersetzt');
   }
   console.log('Fertig:', n, 'von', todo.length);

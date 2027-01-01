@@ -74,7 +74,7 @@ h1{font-size:30px!important;margin:20px 0 4px!important}
 .grid .rempty{grid-column:1/-1}
 .tile span{font-size:13px!important;padding:5px 8px}
 .tile .rm{opacity:1;width:36px;height:36px;top:4px;right:4px}
-body:has(.grid.run) #v-rand .swtop,.obs{display:none}
+body:has(.grid.run) #v-rand .swtop,.obs:not(#lk){display:none}
 .grid.run{grid-template-columns:repeat(var(--spalten,2),1fr);gap:8px}
 .grid.run .tile span{display:none}
 .win{padding:70px 14px 20px}

@@ -24,3 +24,7 @@ Manuell: Reiter **Actions** → **Demos aktualisieren** → **Run workflow**. Do
 - `theme/eigene.css` – Aussehen der Eigenen Liste
 - `theme/neon.css` – Neon-Design passend zum Logo (wird zuletzt geladen), `theme/icon.svg` – Symbol im Browser-Tab
 - `scripts/uebersetzen.mjs` – übersetzt Beschreibungen ohne deutsche Fassung (Zwischenspeicher: `data/uebersetzt.json`)
+
+## Handy und PC verbinden
+
+Unter „Meine Games“ > „Handy und PC verbinden“ einmal den GitHub-Schlüssel (nur Recht „gist“) eintragen und am zweiten Gerät den QR-Code scannen. Beide gleichen sich über denselben privaten Gist ab (`demountag.json`): beim Öffnen, nach jeder Änderung und alle 15 Sekunden. Pro Game gewinnt die neuere Änderung (`dr-t`). `lib/qrcode.js`: qrcode-generator 1.4.4, MIT.
