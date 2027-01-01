@@ -55,7 +55,7 @@ input:focus-visible,select:focus-visible{outline-offset:0}
 .zl .y{border-color:var(--warm);background:#ff7a1a1f;box-shadow:0 0 6px #ff7a1a,0 0 20px #ff6a0088,inset 0 0 10px #ff7a1a55}
 .zl .y svg,.zl .y b{color:#ff9a4d}.zl .y span{color:var(--warm)}
 .zl .n{border-color:#d9a57c;background:#8f4f261f;box-shadow:0 0 6px #9a5528,0 0 20px #83431b99,inset 0 0 10px #9a552855}
-.zl .n svg,.zl .n b{color:#c08258}.zl .n span{color:#e8cdb8}
+.zl .n svg{color:#ff3b3b}.zl .n b{color:#c08258}.zl .n span{color:#e8cdb8}
 .zl .bump{animation:zl .35s}
 @keyframes zl{40%{transform:scale(1.08)}}
 #v-swipe .sf .btn{white-space:nowrap;flex:none}
