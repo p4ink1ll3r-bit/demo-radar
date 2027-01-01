@@ -297,6 +297,7 @@ select:hover,input:hover,.btn:hover{border-color:var(--cy)}
 @media(prefers-reduced-motion:reduce){body::before,.logo,.logo .cur,.coin,.card.top,.pop,.win .box,.wl,.deck.shake{animation:none!important}}
 </style>
 <link rel="stylesheet" href="theme/neutral.css">
+<link rel="stylesheet" href="theme/eigene.css">
 <style>:root{color-scheme:dark;--bg:#0e0f13;--panel:#16181e;--line:#262a33;--ink:#eceef2;--ink2:#c3c7d0;--mute:#8a909c;--acc:#ff7a1a;--acc2:#ff7a1a;--cy:#ff7a1a;--orange:#ff7a1a;--yes:#3ccf7c;--no:#f2555a;--on-acc:#fff;--on-ink:#0e0f13;--hover:#ffffff0d;--shadow:#00000080;--r:14px;--rp:999px;--f:'Inter',sans-serif;--fh:'Inter',sans-serif}
 h1{font-weight:900!important;letter-spacing:-.03em!important}
 .logo{margin:30px 0 22px!important}</style>
@@ -307,6 +308,7 @@ h1{font-weight:900!important;letter-spacing:-.03em!important}
   <button type="button" id="tab-swipe" aria-selected="true" data-v="swipe">Entdecken</button>
   <button type="button" id="tab-rand" aria-selected="false" data-v="rand">Auslosung</button>
   <button type="button" id="tab-mine" aria-selected="false" data-v="mine">Meine Games</button>
+  <button type="button" id="tab-own" aria-selected="false" data-v="own">Eigene Liste</button>
   <button type="button" id="tab-list" aria-selected="false" data-v="list">Alle Demos</button>
 </div></nav>
 
@@ -317,7 +319,7 @@ h1{font-weight:900!important;letter-spacing:-.03em!important}
   <div class="axis" id="axis"></div>
 </div></section>
 <div class="bar band" id="list-bar"><div class="wrap ctl">
-  <input id="q" type="search" placeholder="Demo suchen …" aria-label="Demo suchen">
+  <input id="q" type="search" placeholder="Titel suchen …" aria-label="Demos nach Titel suchen">
   <select id="tag" aria-label="Genre oder Tag"><option value="">Alle Genres und Tags</option></select>
   <select id="month" aria-label="Monat"><option value="">Alle Monate</option></select>
   <select id="sort" aria-label="Sortierung"><option value="new">Neueste zuerst</option><option value="old">Älteste zuerst</option><option value="az">A bis Z</option></select>
@@ -369,15 +371,40 @@ h1{font-weight:900!important;letter-spacing:-.03em!important}
   <div id="mine-body"></div>
 </div></section>
 
+<section id="v-own" class="band" hidden><div class="wrap">
+  <h1>Eigene Liste</h1>
+  <p class="sub">Such nach Titel in allen Demos auf Steam und stell dir deine eigene Liste zusammen. Hinzugefügte Games liegen auch gleich im Topf für die Auslosung.</p>
+  <input id="oq" type="search" autocomplete="off" placeholder="Titel eingeben oder Steam-Link einfügen …" aria-label="Titel oder Steam-Link">
+  <p class="pf" id="oi" role="status"></p>
+  <ul id="ol"></ul>
+  <details id="om"><summary>Nicht gefunden? Selbst eintragen</summary>
+    <form id="of">
+      <div id="op"></div>
+      <div class="oc">
+        <label>Titel<input id="ot" required maxlength="120" autocomplete="off"></label>
+        <label>Genre<select id="og"><option value="">Ohne Genre</option></select></label>
+        <label>Link (optional)<input id="ou" autocomplete="off" placeholder="https://…"></label>
+        <label>Bild-Adresse (optional)<input id="ob" autocomplete="off" placeholder="https://…"></label>
+        <p class="pf">Für ein Titelbild: auf der Steam-Seite das Bild rechts anklicken, „Adresse des Bildes kopieren“ wählen und hier einfügen.</p>
+        <p class="oe" id="oe" role="alert"></p>
+        <button class="btn oadd" type="submit">Hinzufügen</button>
+      </div>
+    </form>
+  </details>
+  <div class="grp"><h2>Meine Auswahl <b id="on">0</b></h2><div id="oc" role="group" aria-label="Nach Genre filtern"></div><div id="ogrid"></div></div>
+</div></section>
+
+<dialog id="pv" aria-label="Game ansehen"><button class="btn" id="pvx" type="button" aria-label="Schließen">✕</button><div class="deck" id="pvd"></div></dialog>
+
 <script>document.write('<script src="data.js?t='+Math.floor(Date.now()/6e5)+'"><\/script>')</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(SYNC_KEYS.includes(k)){try{localStorage.setItem('dr-updated',Date.now())}catch(e){}cloud.later()}}};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){if(k==='dr-votes'||k==='dr-own')snap();try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(SYNC_KEYS.includes(k)){try{localStorage.setItem('dr-updated',Date.now())}catch(e){}cloud.later()}}};
 /* Online-Speicher (GitHub Gist) */
-const SYNC_KEYS=['dr-votes','dr-played','dr-liked'];
+const SYNC_KEYS=['dr-votes','dr-played','dr-liked','dr-own','dr-games'];
 const cloud={
   cfg(){try{return JSON.parse(localStorage.getItem('dr-gh'))||{}}catch(e){return {}}},
   save(c){localStorage.setItem('dr-gh',JSON.stringify(c))},
@@ -389,27 +416,71 @@ const cloud={
   async pull(){const c=this.cfg();if(!c.token||!c.gist)return null;const r=await this.api('/gists/'+c.gist);if(!r.ok)throw new Error(r.status);const g=await r.json();const f=g.files['demountag.json'];return JSON.parse(f.truncated?await (await fetch(f.raw_url)).text():f.content)}
 };
 function cloudStatus(t){const el=document.getElementById('ghstate');if(el)el.textContent=t==='ok'?'● verbunden, gespeichert':t==='off'?'○ nicht verbunden':'⚠ Fehler beim Speichern ('+t+')'}
-(async()=>{try{const r=await cloud.pull();if(!r)return;const local=+localStorage.getItem('dr-updated')||0;if((r.updated||0)>local&&!sessionStorage.getItem('dr-pulled')){SYNC_KEYS.forEach(k=>localStorage.setItem(k,JSON.stringify(r[k]||{})));localStorage.setItem('dr-updated',r.updated);sessionStorage.setItem('dr-pulled','1');location.reload()}else if(local>(r.updated||0))cloud.push();else cloudStatus('ok')}catch(e){cloudStatus('err')}})();
+(async()=>{try{const r=await cloud.pull();if(!r)return;const local=+localStorage.getItem('dr-updated')||0;if((r.updated||0)>local&&!sessionStorage.getItem('dr-pulled')){SYNC_KEYS.forEach(k=>{if(r[k]||(k!=='dr-games'&&k!=='dr-own'))localStorage.setItem(k,JSON.stringify(r[k]||{}))});localStorage.setItem('dr-updated',r.updated);sessionStorage.setItem('dr-pulled','1');location.reload()}else if(local>(r.updated||0)||!r['dr-games'])cloud.push();else cloudStatus('ok')}catch(e){cloudStatus('err')}})();
 const MON=['Jan.','Feb.','März','Apr.','Mai','Juni','Juli','Aug.','Sep.','Okt.','Nov.','Dez.'];
 const fmt=d=>{const[y,m,t]=d.split('-');return `${+t}. ${MON[m-1]}`};
 const pf=p=>[p.includes('w')?'Win':'',p.includes('m')?'Mac':'',p.includes('l')?'Linux':''].filter(Boolean).join(' · ');
 const steam=id=>`https://store.steampowered.com/app/${encodeURIComponent(id)}/`;
 const all=(window.DEMOS||[]).map(([id,title,date,game,tags,p,im])=>({id,title,date,game,tags,p,im}));
 const DET=window.DETAILS||{};
+const CDN='https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/';
+const byId=Object.fromEntries(all.map(x=>[x.id,x]));
+let votes=store.get('dr-votes',{}),played=store.get('dr-played',{}),own=store.get('dr-own',{});
+const likedAt=store.get('dr-liked',{});
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const name=x=>x.title.replace(/\s*\(?Demo\)?$/i,'');
+const isApp=id=>/^\d+$/.test(id);
+const since=x=>x.date?fmt(x.date)+(x.date.slice(0,4)!==today().slice(0,4)?' '+x.date.slice(0,4):''):'';
+/* Gemerkte Games (dr-games): Daten der eigenen Liste und aller Games aus Topf und „Gespielt“.
+   So bleiben sie erhalten, auch wenn sie nicht oder nach 3 Monaten nicht mehr in data.js stehen. */
+let games=store.get('dr-games',{});
+for(const x of Object.values(games)){if(!byId[x.id])byId[x.id]=x;if(x.det&&!DET[x.game||x.id])DET[x.game||x.id]=x.det}
+function snap(){
+  const g={};
+  for(const id of new Set([...Object.keys(own),...Object.keys(votes).filter(i=>votes[i]!=='n')])){
+    const x=byId[id];if(!x)continue;
+    const {key,det,...rest}=x,d=DET[x.game||x.id];
+    g[id]=d?{...rest,det:own[id]?d:{header:d.header,genres:d.genres,dev:d.dev}}:rest;
+  }
+  games=g;try{localStorage.setItem('dr-games',JSON.stringify(g))}catch(e){}
+}
+snap();
+/* Titelbild: mehrere Adressen nacheinander probieren, zuletzt eine Kachel mit dem Titel */
+function pics(x){const d=DET[x.game||x.id]||{},app=x.game||x.id;return [d.header,x.img,isApp(app)&&`${CDN}${app}/header.jpg`,x.im&&`${CDN}${x.id}/${x.im}/capsule_231x87.jpg`].filter((u,i,a)=>u&&a.indexOf(u)===i)}
+function blank(t){
+  const ls=[''];
+  for(const w of String(t).split(/\s+/)){const l=ls.length-1;if(ls[l]&&(ls[l]+' '+w).length>18)ls.push(w);else ls[l]=(ls[l]+' '+w).trim()}
+  const o=ls.slice(0,4).map(l=>l.length>22?l.slice(0,21)+'…':l),y=108-(o.length-1)*22;
+  return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 215" width="460" height="215"><rect width="460" height="215" fill="#262a33"/>${o.map((l,i)=>`<text x="230" y="${y+i*44}" fill="#eceef2" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="34" text-anchor="middle" dominant-baseline="middle">${esc(l)}</text>`).join('')}</svg>`);
+}
+const img=x=>{const p=pics(x);return `<img src="${esc(p[0]||blank(name(x)))}" data-fb="${esc(JSON.stringify(p.slice(1)))}" data-t="${esc(name(x))}" alt="" loading="lazy">`};
+document.addEventListener('error',e=>{const i=e.target;if(i.tagName!=='IMG'||!i.dataset.fb)return;const l=JSON.parse(i.dataset.fb);if(l.length){i.dataset.fb=JSON.stringify(l.slice(1));i.src=l[0]}else{i.removeAttribute('data-fb');i.src=blank(i.dataset.t)}},true);
+const link=x=>x.url||(isApp(x.id)?steam(x.id):'');
+const titleLink=(x,t)=>link(x)?`<a href="${esc(link(x))}" target="_blank" rel="noopener">${esc(t)}</a>`:`<b>${esc(t)}</b>`;
+/* Titelsuche: alle Wörter, egal in welcher Reihenfolge, ohne Akzente und Satzzeichen */
+const norm=s=>s.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/['’`´]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const hit=(x,q)=>{x.key??=norm(x.title);return q.split(' ').every(w=>x.key.includes(w))};
+/* Knöpfe „In den Topf“ und „Eigene Liste“, gleich auf allen Reitern */
+const btnState=(k,id)=>{const on=k==='pot'?votes[id]==='y':!!own[id];return [on,k==='pot'?(on?'✓ Im Topf':'+ In den Topf'):(on?'✓ Eigene Liste':'+ Eigene Liste')]};
+const actBtn=(k,x)=>{const [on,t]=btnState(k,x.id);return `<button type="button" class="ab${on?' in':''}" data-${k}="${esc(x.id)}" aria-pressed="${on}">${t}</button>`};
+const syncBtns=()=>['pot','own'].forEach(k=>document.querySelectorAll(`[data-${k}]`).forEach(b=>{const [on,t]=btnState(k,b.dataset[k]);b.classList.toggle('in',on);b.setAttribute('aria-pressed',on);b.textContent=t}));
+function setPot(id,on){if(on){votes[id]='y';delete played[id];if(!likedAt[id]){likedAt[id]=today();store.set('dr-liked',likedAt)}}else delete votes[id];store.set('dr-votes',votes);store.set('dr-played',played);sendPot()}
 const cap=x=>x.im?`https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${encodeURIComponent(x.id)}/${x.im}/capsule_231x87.jpg`:`https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${encodeURIComponent(x.id)}/capsule_231x87.jpg`;
 
 /* Tabs */
 function show(v){
   for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-selected',b.dataset.v===v);
-  ['list-view','list-bar','list-main'].forEach(i=>$(i).hidden=v!=='list');$('v-swipe').hidden=v!=='swipe';$('v-rand').hidden=v!=='rand';$('v-mine').hidden=v!=='mine';
+  ['list-view','list-bar','list-main'].forEach(i=>$(i).hidden=v!=='list');$('v-swipe').hidden=v!=='swipe';$('v-rand').hidden=v!=='rand';$('v-mine').hidden=v!=='mine';$('v-own').hidden=v!=='own';
   const h=v==='list'?'#sammlung':'#'+v;if(location.hash!==h)history.replaceState(null,'',h);
   if(v==='swipe')deal();
   if(v==='rand')tiles();
   if(v==='mine')mine();
+  if(v==='own')ownShow();
+  if(v==='list')syncBtns();
   requestAnimationFrame(()=>scrollTo(0,0));
 }
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b)show(b.dataset.v)});
-const fromHash=()=>({'#swipe':'swipe','#randomizer':'rand','#rand':'rand','#mine':'mine','#sammlung':'list','#alle':'list'})[location.hash]||'swipe';
+const fromHash=()=>({'#swipe':'swipe','#randomizer':'rand','#rand':'rand','#mine':'mine','#own':'own','#sammlung':'list','#alle':'list'})[location.hash]||'swipe';
 addEventListener('hashchange',()=>show(fromHash()));
 
 /* Sammlung */
@@ -425,8 +496,8 @@ function days(){
   $('lsub').textContent=`${all.length.toLocaleString('de-DE')} neue Spiel-Demos auf Steam vom ${fmt(ds[0])} bis ${fmt(ds[ds.length-1])} – Klick auf einen Balken, um nur diesen Tag zu sehen.`;
 }
 function filt(){
-  const q=$('q').value.trim().toLowerCase(),tg=$('tag').value,mo=$('month').value,s=$('sort').value;
-  let r=all.filter(x=>(!day||x.date===day)&&(!mo||x.date.startsWith(mo))&&(!tg||x.tags.includes(tg))&&(!q||x.title.toLowerCase().includes(q)));
+  const q=norm($('q').value),tg=$('tag').value,mo=$('month').value,s=$('sort').value;
+  let r=all.filter(x=>(!day||x.date===day)&&(!mo||x.date.startsWith(mo))&&(!tg||x.tags.includes(tg))&&(!q||hit(x,q)));
   if(s==='old')r=r.slice().reverse();
   if(s==='az')r=r.slice().sort((a,b)=>a.title.localeCompare(b.title,'de'));
   return r;
@@ -439,7 +510,7 @@ function render(){
     <img class="cap" src="${esc(cap(x))}" alt="" loading="lazy">
     <div class="t"><a href="${steam(x.id)}" target="_blank" rel="noopener">${esc(x.title)}</a> <span class="pf">${esc(pf(x.p))}</span>
       <div class="tags">${x.tags.map(t=>`<button type="button" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>
-    <div class="lk"><a href="${steam(x.id)}" target="_blank" rel="noopener">Demo</a>${x.game?`<a href="${steam(x.game)}" target="_blank" rel="noopener">Hauptspiel</a>`:''}</div></li>`).join('');
+    <div class="lk">${actBtn('pot',x)}${actBtn('own',x)}<a href="${steam(x.id)}" target="_blank" rel="noopener">Demo</a>${x.game?`<a href="${steam(x.game)}" target="_blank" rel="noopener">Hauptspiel</a>`:''}</div></li>`).join('');
   $('more').hidden=r.length<=shown;
   store.set('dr-filter',{q:$('q').value,tag:$('tag').value,month:$('month').value,sort:$('sort').value,day});
 }
@@ -462,7 +533,7 @@ $('list').addEventListener('click',e=>{const b=e.target.closest('button[data-t]'
 
 /* Swipe */
 const SM=window.SWIPE_MONTH||'2026-12';const pool=all.filter(x=>x.date.startsWith(SM));
-let votes=store.get('dr-votes',{}),hist=store.get('dr-hist',[]),hls=null;
+let hist=store.get('dr-hist',[]),hls=null;
 $('swh').textContent='Neue Demos aus '+['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'][+SM.slice(5)-1]+' '+SM.slice(0,4)+'. Like: ab in den Topf für die Auslosung. Dislike: weg damit. Tasten: ← Dislike, → Like.';
 const gen=x=>(DET[x.game||x.id]||{}).genres||[];
 const sf=store.get('dr-swipe-filter',{});const arr=v=>Array.isArray(v)?v:v?[v]:[];
@@ -507,7 +578,7 @@ function media(x){
 }
 const GC={'Action':'#ff4d6a','Abenteuer':'#2ecc71','Strategie':'#22e4ff','Rollenspiel':'#b07cff','Simulationen':'#ffe14d','Gelegenheitsspiele':'#ff9f43','Sport':'#4dd0ff','Rennspiele':'#ff6b35','Indie':'#9aa2ad','Massively Multiplayer':'#ff2e88','Kostenlos spielbar':'#7dffb4'};
 const gcol=g=>GC[g]||'#ff2e88';
-function cardHTML(x,cls){
+function cardHTML(x,cls,acts){
   const d=DET[x.game||x.id]||{},m=media(x);
   return `<article class="card ${cls}" data-id="${esc(x.id)}">
     <div class="stamp y">LIKE</div><div class="stamp n">NOPE</div>
@@ -516,14 +587,14 @@ function cardHTML(x,cls){
     <div class="ci">
     <header><h2>${esc(x.title.replace(/\s*\(?Demo\)?$/i,''))}</h2>
       <div class="genres">${(gen(x).filter(g=>g!=='Indie'&&g!=='Early Access').concat(gen(x).includes('Indie')?['Indie']:[]).slice(0,4)).map(g=>`<span class="gb" style="--g:${gcol(g)}">${esc(g)}</span>`).join('')||'<span class="gb" style="--g:#6b6488">Ohne Genre</span>'}</div>
-      <div class="meta">${d.dev&&d.dev.length?'von '+esc(d.dev.join(', '))+' · ':''}Demo seit ${esc(fmt(x.date))}${x.p?' · '+esc(pf(x.p)):''}</div></header>
+      <div class="meta">${d.dev&&d.dev.length?'von '+esc(d.dev.join(', '))+' · ':''}${x.date?'Demo seit '+esc(since(x)):'Selbst eingetragen'}${x.p?' · '+esc(pf(x.p)):''}</div></header>
     <div class="body"><p>${esc(d.desc||'Keine Beschreibung bei Steam.')}</p><div class="tags">${x.tags.map(t=>`<span>#${esc(t)}</span>`).join('')}</div></div>
-    <div class="acts"><button type="button" class="no" aria-label="Dislike">✕</button><a href="${steam(x.id)}" target="_blank" rel="noopener">Auf Steam</a><button type="button" class="yes" aria-label="Like">♥</button></div>
+    ${acts||`<div class="acts"><button type="button" class="no" aria-label="Dislike">✕</button><a href="${steam(x.id)}" target="_blank" rel="noopener">Auf Steam</a><button type="button" class="yes" aria-label="Like">♥</button></div>`}
     </div>
   </article>`;
 }
 function showMedia(card,i){
-  const x=pool.find(p=>p.id===card.dataset.id),m=media(x),box=card.querySelector('.media');
+  const x=byId[card.dataset.id]||cand[card.dataset.id],m=media(x),box=card.querySelector('.media');
   if(!m.length)return;i=(i+m.length)%m.length;card.dataset.i=i;
   if(hls){hls.destroy();hls=null}
   const s=m[i];
@@ -578,21 +649,16 @@ $('restart').addEventListener('click',()=>{votes={};hist=[];store.set('dr-votes'
 }
 
 /* Randomizer */
-let spinning=false,played=store.get('dr-played',{});
-const likedAt=store.get('dr-liked',{});
-const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+let spinning=false;
 const fmtDE=d=>{const[y,m,t]=d.split('-');return `${+t}.${+m}.${y}`};
-const byId=Object.fromEntries(all.map(x=>[x.id,x]));
 const liked=()=>Object.keys(votes).filter(id=>votes[id]==='y'&&byId[id]).map(id=>byId[id]);
-const name=x=>x.title.replace(/\s*\(?Demo\)?$/i,'');
-const head=x=>{const d=DET[x.game||x.id];return d&&d.header||`https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${encodeURIComponent(x.game||x.id)}/header.jpg`};
 function tiles(){
   if(spinning)return;
   setTimeout(sendPot,0);
   const l=liked();
   $('spin').disabled=l.length<2;
   $('rsub').textContent=l.length?`${l.length} Games im Topf. Start drücken und schauen, wo der Rahmen stehen bleibt.`:'Der Topf ist noch leer. Unter „Entdecken“ Games liken, dann landen sie hier.';
-  $('grid').innerHTML=l.length?l.map(x=>`<div class="tile" data-id="${esc(x.id)}"><img src="${esc(head(x))}" alt=""><span>${esc(name(x))}</span><button type="button" class="rm" aria-label="${esc(name(x))} aus dem Topf nehmen" title="Aus dem Topf nehmen">✕</button></div>`).join(''):'<p class="rempty">Der Topf ist leer.</p>';
+  $('grid').innerHTML=l.length?l.map(x=>`<div class="tile" data-id="${esc(x.id)}">${img(x)}<span>${esc(name(x))}</span><button type="button" class="rm" aria-label="${esc(name(x))} aus dem Topf nehmen" title="Aus dem Topf nehmen">✕</button></div>`).join(''):'<p class="rempty">Der Topf ist leer.</p>';
 }
 $('grid').addEventListener('click',e=>{const b=e.target.closest('.rm');if(!b||spinning)return;votes[b.closest('.tile').dataset.id]='x';store.set('dr-votes',votes);tiles()});
 /* Auslosung: Ablauf aus Seed, damit OBS dieselbe Animation zeigt */
@@ -628,8 +694,8 @@ function finish(t){
   votes[x.id]='x';played[x.id]=today();store.set('dr-votes',votes);store.set('dr-played',played);
   tune([523,659,784,1047,784,1047,1319],.11);
   const conf=matchMedia('(prefers-reduced-motion: reduce)').matches?'':Array.from({length:60},(_,i)=>`<i style="--x:${Math.random()*100}vw;--d:${(Math.random()*1.5+1.2).toFixed(2)}s;--w:${(Math.random()*.6).toFixed(2)}s;--c:${['#ff7a1a','#ffffff','#ffb36b','#3ccf7c'][i%4]}"></i>`).join('');
-  $('win').innerHTML=`<div class="conf">${conf}</div><div class="box" role="dialog" aria-label="Gewinner"><div class="wl">★ WINNER ★</div><img src="${esc(head(x))}" alt=""><h2>${esc(name(x))}</h2><p>${esc((d.dev||[]).join(', ')||'Wird jetzt gespielt!')}</p>
-    <div class="acts"><a href="${steam(x.id)}" target="_blank" rel="noopener">Demo auf Steam</a><button type="button" id="back" data-id="${esc(x.id)}">Doch zurück in den Topf</button><button type="button" id="again">Weiter</button></div></div>`;
+  $('win').innerHTML=`<div class="conf">${conf}</div><div class="box" role="dialog" aria-label="Gewinner"><div class="wl">★ WINNER ★</div>${img(x)}<h2>${esc(name(x))}</h2><p>${esc((d.dev||[]).join(', ')||'Wird jetzt gespielt!')}</p>
+    <div class="acts">${link(x)?`<a href="${esc(link(x))}" target="_blank" rel="noopener">${isApp(x.id)?'Demo auf Steam':'Zum Game'}</a>`:''}<button type="button" id="back" data-id="${esc(x.id)}">Doch zurück in den Topf</button><button type="button" id="again">Weiter</button></div></div>`;
   $('win').hidden=false;spinning=false;
 }
 $('win').addEventListener('click',e=>{
@@ -658,11 +724,102 @@ function mine(){
     const sec=`<section class="grp"><h2>${h} <b>${l.length}</b></h2><p class="sub">${sub}</p>`;
     const bt=x=>btn[k].map(([to,lb])=>`<button type="button" data-id="${esc(x.id)}" data-to="${to}">${lb}</button>`).join('');
     if(!l.length)return sec+'<p class="rempty">Noch nichts hier.</p></section>';
-    if(k==='x')return sec+`<div class="scroll"><table class="plist"><thead><tr><th></th><th>Game</th><th>Geliked am</th><th>Gezogen am</th><th></th></tr></thead><tbody>${l.map(x=>`<tr><td><img src="${esc(head(x))}" alt=""></td><td><a href="${steam(x.id)}" target="_blank" rel="noopener">${esc(name(x))}</a><small>${esc(x.tags.slice(0,3).join(' · '))}</small></td><td>${likedAt[x.id]?esc(fmtDE(likedAt[x.id])):'–'}</td><td>${played[x.id]?esc(fmtDE(played[x.id])):'–'}</td><td class="mb">${bt(x)}</td></tr>`).join('')}</tbody></table></div></section>`;
-    return sec+`<div class="mgrid">${l.map(x=>`<div class="mt"><img src="${esc(head(x))}" alt=""><div><a href="${steam(x.id)}" target="_blank" rel="noopener">${esc(name(x))}</a><div class="mb">${bt(x)}</div></div></div>`).join('')}</div></section>`;
+    if(k==='x')return sec+`<div class="scroll"><table class="plist"><thead><tr><th></th><th>Game</th><th>Geliked am</th><th>Gezogen am</th><th></th></tr></thead><tbody>${l.map(x=>`<tr><td>${img(x)}</td><td>${titleLink(x,name(x))}<small>${esc(x.tags.slice(0,3).join(' · '))}</small></td><td>${likedAt[x.id]?esc(fmtDE(likedAt[x.id])):'–'}</td><td>${played[x.id]?esc(fmtDE(played[x.id])):'–'}</td><td class="mb">${bt(x)}</td></tr>`).join('')}</tbody></table></div></section>`;
+    return sec+`<div class="mgrid">${l.map(x=>`<div class="mt">${img(x)}<div>${titleLink(x,name(x))}<div class="mb">${bt(x)}</div></div></div>`).join('')}</div></section>`;
   }).join('');
 }
 $('mine-body').addEventListener('click',e=>{const b=e.target.closest('button[data-to]');if(!b)return;const id=b.dataset.id;votes[id]=b.dataset.to;if(b.dataset.to==='y'&&!likedAt[id]){likedAt[id]=today();store.set('dr-liked',likedAt)}if(b.dataset.to!=='x')delete played[id];store.set('dr-votes',votes);store.set('dr-played',played);mine()});
+
+/* Eigene Liste: Suche in katalog/ (alle Steam-Demos, gebaut von scripts/katalog.py) */
+const cand={},parts={};let kat=null,katP=null,ogen='';
+const loadKat=()=>katP??=fetch('katalog/index.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(rows=>{
+  const seen=new Set();
+  kat=rows.map(([id,title,game,h])=>{id=String(id);seen.add(id);return byId[id]||(cand[id]={id,title,date:'',game:game?String(game):'',tags:[],p:'',im:'',img:h?CDN+h:''})});
+  kat.push(...all.filter(x=>!seen.has(x.id)));
+}).catch(()=>{katP=null});
+/* Bilder, Trailer, Genres und Beschreibung nachladen */
+async function detail(x){
+  const k=x.game||x.id;
+  if(!isApp(x.id)||(DET[k]?.shots&&x.date))return;
+  const n=String(Math.floor(x.id/10)%100).padStart(2,'0');
+  try{
+    const part=await(parts[n]??=fetch(`katalog/${n}.json`).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}));
+    const d=part[x.id];if(!d)return;
+    x.date||=d.d;if(!x.tags.length)x.tags=d.t;x.p||=d.p;
+    if(!DET[k]?.shots)DET[k]={name:name(x),desc:d.b,header:x.img||DET[k]?.header||'',genres:d.g,dev:d.v,shots:d.s.map(f=>CDN+f.replace(/\.jpg$/,'.600x338.jpg')),movie:d.m?[{thumb:CDN+d.m[0],hls:'https://video.akamai.steamstatic.com/store_trailers/'+d.m[1]}]:[]};
+  }catch(e){delete parts[n]}
+}
+const steamId=u=>{const m=/store\.steampowered\.com\/(?:agecheck\/)?app\/(\d+)(?:\/([^/?#\s]+))?/i.exec(u);if(!m)return null;let t='';try{t=decodeURIComponent(m[2]||'').replace(/_+/g,' ').trim()}catch(e){}return {id:m[1],title:t}};
+const webUrl=u=>{try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.href:''}catch(e){return ''}};
+const nf=n=>n.toLocaleString('de-DE');
+function ownSearch(){
+  const src=kat||all,raw=$('oq').value.trim(),s=steamId(raw),url=!s&&webUrl(raw),q=norm(raw);
+  let l=[];
+  if(s)l=src.filter(x=>x.id===s.id||x.game===s.id);
+  else if(q&&!url){l=src.filter(x=>hit(x,q));const rank=x=>x.key===q||x.key===q+' demo'?0:x.key.startsWith(q)?1:(' '+x.key).includes(' '+q)?2:3;l.sort((a,b)=>rank(a)-rank(b)||a.key.length-b.key.length)}
+  $('oi').textContent=!raw?(kat?`Durchsucht ${nf(src.length)} Demos auf Steam.`:katP?'Steam-Verzeichnis wird geladen …':`Das Steam-Verzeichnis lädt gerade nicht. Durchsucht nur die ${nf(src.length)} gespeicherten Demos.`)
+    :l.length>24?`${nf(l.length)} Treffer, die besten 24:`:l.length?`${l.length} Treffer. Klick auf ein Bild zeigt Trailer, Genres und Beschreibung.`:!kat&&katP?'Steam-Verzeichnis wird geladen …':'Keine Demo gefunden. Du kannst das Game unten selbst eintragen.';
+  $('ol').innerHTML=l.slice(0,24).map(x=>`<li><button type="button" class="ov" data-view="${esc(x.id)}" aria-label="${esc(name(x))} ansehen">${img(x)}</button><strong>${esc(name(x))}</strong>${actBtn('own',x)}</li>`).join('');
+  const none=!!raw&&!l.length&&(kat||!katP);
+  $('om').open=none;
+  if(none){$('ot').value=s?s.title:url?'':raw;$('ou').value=s||url?raw:'';$('ob').value='';$('oe').textContent='';ownPreview()}
+}
+function ownList(){
+  const l=Object.keys(own).filter(id=>byId[id]).sort((a,b)=>own[b]-own[a]).map(id=>byId[id]),c={};
+  l.forEach(x=>gen(x).forEach(g=>c[g]=(c[g]||0)+1));
+  if(!c[ogen])ogen='';
+  $('on').textContent=l.length;
+  $('oc').innerHTML=Object.keys(c).length?[['',l.length],...Object.entries(c).sort((a,b)=>b[1]-a[1])].map(([g,n])=>`<button type="button" class="ab${g===ogen?' in':''}" data-g="${esc(g)}" aria-pressed="${g===ogen}">${esc(g||'Alle')} ${n}</button>`).join(''):'';
+  $('ogrid').innerHTML=l.filter(x=>!ogen||gen(x).includes(ogen)).map(x=>`<article><button type="button" class="ov" data-view="${esc(x.id)}" aria-label="${esc(name(x))} ansehen">${img(x)}</button>
+    <h3>${esc(name(x))}</h3><div class="genres">${gen(x).slice(0,4).map(g=>`<span class="gb" style="--g:${gcol(g)}">${esc(g)}</span>`).join('')||'<span class="gb" style="--g:#6b6488">Ohne Genre</span>'}</div>
+    <div class="ox">${actBtn('pot',x)}<button type="button" class="ab" data-rm="${esc(x.id)}">Entfernen</button></div></article>`).join('')||'<p class="rempty">Noch nichts in deiner Liste. Such oben nach einem Titel.</p>';
+}
+function ownShow(){ownList();const p=loadKat();ownSearch();p.then(ownSearch)}
+async function ownAdd(x){
+  byId[x.id]=x;own[x.id]=Date.now();syncBtns();
+  await detail(x);
+  if(!own[x.id])return;
+  store.set('dr-own',own);if(votes[x.id]!=='x')setPot(x.id,true);
+  syncBtns();if(!$('v-own').hidden)ownList();
+}
+function ownDel(id){delete own[id];if(votes[id]==='y')setPot(id,false);store.set('dr-own',own);syncBtns();if(!$('v-own').hidden)ownList()}
+const closePv=()=>$('pv').close();
+async function view(x){
+  const draw=()=>{$('pvd').innerHTML=cardHTML(x,'top',`<div class="acts pa">${actBtn('own',x)}${actBtn('pot',x)}${link(x)?`<a href="${esc(link(x))}" target="_blank" rel="noopener">${isApp(x.id)?'Auf Steam':'Zum Game'}</a>`:''}</div>`);showMedia($('pvd').querySelector('.card'),0)};
+  $('pvd').innerHTML='<p class="empty">Wird geladen …</p>';$('pv').showModal();
+  await detail(x);if($('pv').open)draw();
+}
+document.addEventListener('click',async e=>{
+  const t=e.target,v=t.closest('[data-view]'),p=t.closest('[data-pot]'),o=t.closest('[data-own]'),d=t.closest('[data-rm]');
+  if(v)return view(byId[v.dataset.view]||cand[v.dataset.view]);
+  if(o){const id=o.dataset.own;return own[id]?ownDel(id):ownAdd(byId[id]||cand[id])}
+  if(p){const id=p.dataset.pot,x=byId[id]||(byId[id]=cand[id]),on=votes[id]!=='y';if(on)await detail(x);setPot(id,on);return syncBtns()}
+  if(d){const id=d.dataset.rm;if(!isApp(id)&&!d.dataset.sure){d.dataset.sure=1;d.textContent='Wirklich löschen?';setTimeout(()=>{delete d.dataset.sure;d.textContent='Entfernen'},3000);return}ownDel(id)}
+});
+$('oq').addEventListener('input',ownSearch);
+$('oc').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){ogen=b.dataset.g;ownList()}});
+$('pvx').addEventListener('click',closePv);
+$('pv').addEventListener('click',e=>{
+  if(e.target===$('pv'))return closePv();
+  const c=e.target.closest('.card');if(!c)return;const i=+c.dataset.i||0,s=e.target.closest('.strip button');
+  if(e.target.closest('.next'))showMedia(c,i+1);else if(e.target.closest('.prev'))showMedia(c,i-1);else if(s)showMedia(c,+s.dataset.i);
+});
+$('pv').addEventListener('close',()=>{if(hls){hls.destroy();hls=null}$('pvd').innerHTML=''});
+/* Selbst eintragen */
+$('og').innerHTML+=Object.keys(GC).filter(g=>!['Massively Multiplayer','Kostenlos spielbar'].includes(g)).map(g=>`<option>${esc(g)}</option>`).join('');
+function ownPreview(){$('op').innerHTML=img({id:'',title:$('ot').value.trim()||'Titel',img:webUrl($('ob').value.trim())})}
+['ot','ob'].forEach(i=>$(i).addEventListener('change',ownPreview));ownPreview();
+$('of').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const title=$('ot').value.trim(),u=$('ou').value.trim(),b=$('ob').value.trim(),err=m=>{$('oe').textContent=m};
+  if(!title)return err('Bitte einen Titel eintragen.');
+  if(u&&!webUrl(u))return err('Der Link ist keine gültige Adresse. Er muss mit https:// beginnen.');
+  if(b&&!webUrl(b))return err('Die Bild-Adresse ist nicht gültig. Sie muss mit https:// beginnen.');
+  const x={id:'eigen-'+Date.now().toString(36),title,date:'',game:'',tags:[],p:'',im:'',img:webUrl(b),url:webUrl(u)};
+  DET[x.id]={name:title,desc:'Selbst eingetragen.',header:x.img,genres:$('og').value?[$('og').value]:[],dev:[],shots:[],movie:[]};
+  await ownAdd(x);
+  $('of').reset();$('oq').value='';ownSearch();$('oi').textContent=`„${title}“ ist in deiner Liste.`;
+});
 
 show(fromHash());
 }
