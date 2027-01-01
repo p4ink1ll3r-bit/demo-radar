@@ -22,3 +22,4 @@ Manuell: Reiter **Actions** → **Demos aktualisieren** → **Run workflow**. Do
 - `scripts/update.py` – holt die Daten von Steam
 - `scripts/katalog.py` – baut `katalog/`, das Verzeichnis aller Steam-Demos für die Eigene Liste (Steam erlaubt keine direkten Abfragen aus dem Browser)
 - `theme/eigene.css` – Aussehen der Eigenen Liste
+- `theme/neon.css` – Neon-Design passend zum Logo (wird zuletzt geladen), `theme/icon.svg` – Symbol im Browser-Tab
