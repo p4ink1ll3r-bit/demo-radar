@@ -143,3 +143,16 @@ input:focus-visible,select:focus-visible{outline-offset:0}
 body:has(#v-rand:not([hidden])) nav{position:sticky!important;top:0;z-index:11;background:#0d0d11f2!important}
 body:has(#win:not([hidden])) nav{background:none!important;border-color:transparent!important;pointer-events:none}
 body:has(#win:not([hidden])) nav button{visibility:hidden}
+/* Meine Games: großes Titelbild über die ganze Breite, darunter Titel, Tags und Knopf in einer Zeile */
+.mgrid{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))!important;gap:18px!important;margin-top:16px!important}
+.mgrid.g-n{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))!important}
+.mgrid .mt{display:flex!important;flex-direction:column;align-items:stretch!important;gap:0!important;padding:0!important;overflow:hidden;border-radius:14px!important;transition:border-color .15s}
+.mgrid .mt:hover{border-color:#ff7a1a99!important}
+.mgrid .mt>img{display:block;width:100%!important;height:auto!important;aspect-ratio:460/215;object-fit:cover;border-radius:0!important}
+.mgrid .mi{display:flex;align-items:center;gap:14px;flex:1;padding:12px 14px;min-width:0}
+.mgrid .mn{flex:1;min-width:0}
+.mgrid .mn a,.mgrid .mn b{display:block;font-size:18px!important;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mgrid .mn small{display:block;margin-top:3px;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mgrid .mb{flex:none;margin:0!important}
+.mgrid .mb button{min-height:38px;padding:0 14px}
+.mgrid.g-n .mn a,.mgrid.g-n .mn b{font-size:16px!important}

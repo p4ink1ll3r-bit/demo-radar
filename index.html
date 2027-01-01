@@ -302,7 +302,7 @@ select:hover,input:hover,.btn:hover{border-color:var(--cy)}
 <style>:root{color-scheme:dark;--bg:#0e0f13;--panel:#16181e;--line:#262a33;--ink:#eceef2;--ink2:#c3c7d0;--mute:#8a909c;--acc:#ff7a1a;--acc2:#ff7a1a;--cy:#ff7a1a;--orange:#ff7a1a;--yes:#3ccf7c;--no:#f2555a;--on-acc:#fff;--on-ink:#0e0f13;--hover:#ffffff0d;--shadow:#00000080;--r:14px;--rp:999px;--f:'Inter',sans-serif;--fh:'Inter',sans-serif}
 h1{font-weight:900!important;letter-spacing:-.03em!important}
 .logo{margin:30px 0 22px!important}</style>
-<link rel="stylesheet" href="theme/neon.css?v=7">
+<link rel="stylesheet" href="theme/neon.css?v=8">
 </head>
 <body>
 <nav class="band"><div class="wrap" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%">
@@ -728,7 +728,7 @@ function mine(){
     const bt=x=>btn[k].map(([to,lb])=>`<button type="button" data-id="${esc(x.id)}" data-to="${to}">${lb}</button>`).join('');
     if(!l.length)return sec+'<p class="rempty">Noch nichts hier.</p></section>';
     if(k==='x')return sec+`<div class="scroll"><table class="plist"><thead><tr><th></th><th>Game</th><th>Gelikt am</th><th>Gezogen am</th><th></th></tr></thead><tbody>${l.map(x=>`<tr><td>${img(x)}</td><td>${titleLink(x,name(x))}<small>${esc(x.tags.slice(0,3).join(' · '))}</small></td><td>${likedAt[x.id]?esc(fmtDE(likedAt[x.id])):'–'}</td><td>${played[x.id]?esc(fmtDE(played[x.id])):'–'}</td><td class="mb">${bt(x)}</td></tr>`).join('')}</tbody></table></div></section>`;
-    return sec+`<div class="mgrid">${l.map(x=>`<div class="mt">${img(x)}<div>${titleLink(x,name(x))}<div class="mb">${bt(x)}</div></div></div>`).join('')}</div></section>`;
+    return sec+`<div class="mgrid g-${k}">${l.map(x=>`<div class="mt">${img(x)}<div class="mi"><div class="mn">${titleLink(x,name(x))}<small>${esc((x.tags?.length?x.tags:gen(x)).slice(0,3).join(' · '))}</small></div><div class="mb">${bt(x)}</div></div></div>`).join('')}</div></section>`;
   }).join('');
 }
 $('mine-body').addEventListener('click',e=>{const b=e.target.closest('button[data-to]');if(!b)return;const id=b.dataset.id;votes[id]=b.dataset.to;if(b.dataset.to==='y'&&!likedAt[id]){likedAt[id]=today();store.set('dr-liked',likedAt)}if(b.dataset.to!=='x')delete played[id];store.set('dr-votes',votes);store.set('dr-played',played);mine()});
