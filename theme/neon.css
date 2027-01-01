@@ -143,19 +143,17 @@ input:focus-visible,select:focus-visible{outline-offset:0}
 body:has(#v-rand:not([hidden])) nav{position:sticky!important;top:0;z-index:11;background:#0d0d11f2!important}
 body:has(#win:not([hidden])) nav{background:none!important;border-color:transparent!important;pointer-events:none}
 body:has(#win:not([hidden])) nav button{visibility:hidden}
-/* Meine Games: großes Titelbild über die ganze Breite, darunter Titel, Tags und Knopf in einer Zeile */
-.mgrid{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))!important;gap:18px!important;margin-top:16px!important}
-.mgrid.g-n{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))!important}
+/* Meine Games: gleich viele Spalten wie bei der Auslosung, durch den größeren Abstand etwa 10 px schmaler */
+.mgrid{grid-template-columns:repeat(auto-fill,minmax(218px,1fr))!important;gap:28px!important;margin-top:16px!important}
 .mgrid .mt{display:flex!important;flex-direction:column;align-items:stretch!important;gap:0!important;padding:0!important;overflow:hidden;border-radius:14px!important;transition:border-color .15s}
 .mgrid .mt:hover{border-color:#ff7a1a99!important}
 .mgrid .mt>img{display:block;width:100%!important;height:auto!important;aspect-ratio:460/215;object-fit:cover;border-radius:0!important}
-.mgrid .mi{display:flex;align-items:center;gap:14px;flex:1;padding:12px 14px;min-width:0}
-.mgrid .mn{flex:1;min-width:0}
-.mgrid .mn a,.mgrid .mn b{display:block;font-size:18px!important;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mgrid .mi{display:flex;flex-direction:column;gap:10px;flex:1;padding:10px 12px 12px;min-width:0}
+.mgrid .mn{min-width:0}
+.mgrid .mn a,.mgrid .mn b{display:block;font-size:16px!important;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mgrid .mn small{display:block;margin-top:3px;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mgrid .mb{flex:none;margin:0!important}
-.mgrid .mb button{min-height:38px;padding:0 14px}
-.mgrid.g-n .mn a,.mgrid.g-n .mn b{font-size:16px!important}
+.mgrid .mb button{width:100%;min-height:36px}
 /* Gespielt: Bewertung mit 1 bis 5 Sternen */
 .stars{display:flex}
 .stars button{width:36px;height:44px;padding:0;border:0;background:none;color:#3a3c47;font:400 28px/1 var(--f);cursor:pointer;transition:color .12s,transform .12s}
@@ -164,5 +162,8 @@ body:has(#win:not([hidden])) nav button{visibility:hidden}
 .stars button:hover,.stars button:has(~button:hover){color:var(--warm)!important;text-shadow:0 0 6px #ff7a1a,0 0 18px #ff6a00!important}
 .stars button:hover{transform:scale(1.15)}
 .stars button:focus-visible{outline:2px solid var(--warm);outline-offset:-4px;border-radius:8px}
-#v-mine .plist img{width:200px}
+#v-mine .plist img{width:240px}
 #v-mine .plist td:nth-child(2) a,#v-mine .plist td:nth-child(2) b{font-size:18px}
+/* Passend zu den Sternen */
+.fit{margin-top:8px;font:500 15px var(--f);color:var(--acc)}
+.card .tags span.hit{color:var(--acc)!important}
