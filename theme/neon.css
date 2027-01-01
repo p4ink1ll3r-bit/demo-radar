@@ -43,17 +43,22 @@ input:focus-visible,select:focus-visible{outline-offset:0}
 #v-swipe>.wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:28px;align-items:center;padding-top:20px}
 #v-swipe .swtop{display:contents}
 #v-swipe .sf{order:1;padding:0;justify-content:flex-start;flex-wrap:nowrap;position:relative}
-#v-swipe .score{order:2}
+.zl{order:2;display:flex;gap:10px}
+.zl>div{display:flex;align-items:center;gap:9px;height:44px;padding:0 15px;border:1px solid #3a3c47;border-radius:10px;background:#15161c}
+.zl svg{width:18px;height:18px;flex:none;color:#8a8d9a}
+.zl span{font:400 15px/1 var(--f);color:var(--ink2)}
+.zl b{font:500 24px/1 var(--fh);color:var(--ink);font-variant-numeric:tabular-nums}
+.zl .y{border-color:var(--warm);background:#ff7a1a1f;box-shadow:0 0 6px #ff7a1a,0 0 20px #ff6a0088,inset 0 0 10px #ff7a1a55}
+.zl .y svg,.zl .y b{color:#ff9a4d}.zl .y span{color:var(--warm)}
+.zl .bump{animation:zl .35s}
+@keyframes zl{40%{transform:scale(1.08)}}
+#v-swipe .sf .btn{white-space:nowrap;flex:none}
+@media(max-width:1180px){#smatch{display:none}}
+@media(prefers-reduced-motion:reduce){.zl .bump{animation:none}}
 #v-swipe .deck{order:3;grid-column:1/-1}
 #v-swipe .hint{order:4;grid-column:1/-1}
 #smatch{white-space:nowrap}
 .msp{left:0!important;right:auto;transform:none!important}
-.score{gap:0!important}
-.score>div{background:none!important;border:0!important;border-left:1px solid var(--line)!important;border-radius:0!important;padding:0 16px!important;min-width:0!important}
-.score>div:last-child{padding-right:0!important}
-.score span{font:400 13px var(--f)!important;letter-spacing:0;text-transform:none;margin-bottom:2px!important}
-.score b{font:500 28px/1.1 var(--fh)!important}
-.score .y b{color:var(--acc)!important}.score .n b,.score .l b{color:var(--ink)!important}
 .deck{max-width:none;width:100%;height:clamp(430px,calc(100vh - 262px),820px);margin-top:18px}
 .card{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);border-radius:16px!important;box-shadow:0 24px 60px #0009!important}
 .card.top{border-color:#ff7a1a66!important;box-shadow:0 0 34px #ff6a0024,0 24px 60px #0009!important}
