@@ -79,9 +79,9 @@ h1 em{font:600 1.32em/.8 'Dancing Script',cursive;text-transform:none;color:var(
 .sub{font:300 26px/1.2 Outfit,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:var(--mute)!important;margin-top:12px!important;min-height:32px}
 #grid{top:236px;bottom:60px}
 .tile{border-radius:14px;border-width:2px!important;background:#15161c!important}
-.tile img{filter:blur(var(--bl,2px)) brightness(.85)}
+.tile img{filter:blur(var(--bl,.7px)) brightness(.9)}
 .tile.hit,.tile.won{border-color:var(--warm)!important;box-shadow:0 0 12px #ff7a1a,0 0 54px #ff6a00!important}
-.tile.hit img{filter:blur(calc(var(--bl,2px)*.5)) brightness(1.1)}.tile.won img{filter:none}
+.tile.hit img{filter:brightness(1.1)}.tile.won img{filter:none}
 .empty{font:300 34px Outfit,sans-serif!important}
 .win{background:#0d0d11e0!important}
 .box{border:3px solid var(--warm)!important;box-shadow:0 0 16px #ff7a1a,0 0 110px #ff6a0099,0 40px 120px #000c!important;background:#15161c!important}
@@ -132,7 +132,7 @@ function render(ids){
   const rows=Math.max(1,Math.ceil(n/cols));
   const w=Math.min((1740-(cols-1)*22)/cols,((740-(rows-1)*22)/rows)*460/215);
   $('grid').style.gridTemplateColumns=`repeat(${cols},${Math.floor(w)}px)`;
-  $('grid').style.setProperty('--bl',Math.max(2,w*.008).toFixed(1)+'px'); // große Kacheln brauchen mehr Unschärfe
+  $('grid').style.setProperty('--bl',Math.max(.7,w*.003).toFixed(1)+'px'); // große Kacheln brauchen mehr Unschärfe
   $('grid').innerHTML=pot.map(id=>`<div class="tile" data-id="${esc(id)}"><img src="${esc(head(all[id]))}" data-app="${esc(id)}" alt=""></div>`).join('');
   $('empty').hidden=n>0;
   $('sub').textContent=n?`${n} Games im Topf`:'';
