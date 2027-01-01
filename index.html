@@ -425,7 +425,7 @@ const MON=['Jan.','Feb.','März','Apr.','Mai','Juni','Juli','Aug.','Sep.','Okt.'
 const fmt=d=>{const[y,m,t]=d.split('-');return `${+t}. ${MON[m-1]}`};
 const pf=p=>[p.includes('w')?'Win':'',p.includes('m')?'Mac':'',p.includes('l')?'Linux':''].filter(Boolean).join(' · ');
 const steam=id=>`https://store.steampowered.com/app/${encodeURIComponent(id)}/`;
-const all=(window.DEMOS||[]).map(([id,title,date,game,tags,p,im])=>({id,title,date,game,tags,p,im}));
+const all=(window.DEMOS||[]).map(([id,title,date,game,tags,p,im,lang])=>({id,title,date,game,tags,p,im,lang}));
 const DET=window.DETAILS||{};
 const CDN='https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/';
 const byId=Object.fromEntries(all.map(x=>[x.id,x]));
@@ -459,6 +459,9 @@ function blank(t){
 }
 const img=x=>{const p=pics(x);return `<img src="${esc(p[0]||blank(name(x)))}" data-fb="${esc(JSON.stringify(p.slice(1)))}" data-t="${esc(name(x))}" alt="" loading="lazy">`};
 document.addEventListener('error',e=>{const i=e.target;if(i.tagName!=='IMG'||!i.dataset.fb)return;const l=JSON.parse(i.dataset.fb);if(l.length){i.dataset.fb=JSON.stringify(l.slice(1));i.src=l[0]}else{i.removeAttribute('data-fb');i.src=blank(i.dataset.t)}},true);
+/* Sprachen: 'de,en', 'de', 'en' oder ''; unbekannt bei selbst Eingetragenem */
+const has=(x,l)=>!!x.lang?.split(',').includes(l);
+const langNote=x=>x.lang===undefined||has(x,'de')?'':`<span class="nolang">${has(x,'en')?'Kein Deutsch':'Weder Deutsch noch Englisch'}</span>`;
 const link=x=>x.url||(isApp(x.id)?steam(x.id):'');
 const titleLink=(x,t)=>link(x)?`<a href="${esc(link(x))}" target="_blank" rel="noopener">${esc(t)}</a>`:`<b>${esc(t)}</b>`;
 /* Titelsuche: alle Wörter, egal in welcher Reihenfolge, ohne Akzente und Satzzeichen */
@@ -512,7 +515,7 @@ function render(){
   $('list').innerHTML=r.slice(0,shown).map(x=>`<li>
     <span class="d">${esc(fmt(x.date))}</span>
     <img class="cap" src="${esc(cap(x))}" alt="" loading="lazy">
-    <div class="t"><a href="${steam(x.id)}" target="_blank" rel="noopener">${esc(x.title)}</a> <span class="pf">${esc(pf(x.p))}</span>
+    <div class="t"><a href="${steam(x.id)}" target="_blank" rel="noopener">${esc(x.title)}</a> <span class="pf">${esc(pf(x.p))}</span> ${langNote(x)}
       <div class="tags">${x.tags.map(t=>`<button type="button" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>
     <div class="lk">${actBtn('pot',x)}${actBtn('own',x)}<a href="${steam(x.id)}" target="_blank" rel="noopener">Demo</a>${x.game?`<a href="${steam(x.game)}" target="_blank" rel="noopener">Hauptspiel</a>`:''}</div></li>`).join('');
   $('more').hidden=r.length<=shown;
@@ -536,7 +539,7 @@ $('list').addEventListener('click',e=>{const b=e.target.closest('button[data-t]'
 }
 
 /* Swipe */
-const SM=window.SWIPE_MONTH||'2026-12';const pool=all.filter(x=>x.date.startsWith(SM));
+const SM=window.SWIPE_MONTH||'2026-12';const pool=all.filter(x=>x.date.startsWith(SM)&&has(x,'en')); /* Englisch ist Pflicht */
 let hist=store.get('dr-hist',[]),hls=null;
 const gen=x=>(DET[x.game||x.id]||{}).genres||[];
 const sf=store.get('dr-swipe-filter',{});const arr=v=>Array.isArray(v)?v:v?[v]:[];
@@ -586,6 +589,7 @@ function cardHTML(x,cls,acts){
     <div class="ci">
     <header><h2>${esc(x.title.replace(/\s*\(?Demo\)?$/i,''))}</h2>
       <div class="genres">${(gen(x).filter(g=>g!=='Indie'&&g!=='Early Access').concat(gen(x).includes('Indie')?['Indie']:[]).slice(0,4)).map(g=>`<span class="gb" style="--g:${gcol(g)}">${esc(g)}</span>`).join('')||'<span class="gb" style="--g:#6b6488">Ohne Genre</span>'}</div>
+      ${langNote(x)}
       <div class="meta">${d.dev&&d.dev.length?'von '+esc(d.dev.join(', '))+' · ':''}${x.date?'Demo seit '+esc(since(x)):'Selbst eingetragen'}${x.p?' · '+esc(pf(x.p)):''}</div></header>
     <div class="body"><p>${esc(plain(d.desc)||'Keine Beschreibung bei Steam.')}</p><div class="tags">${x.tags.map(t=>`<span>#${esc(t)}</span>`).join('')}</div></div>
     ${acts||`<div class="acts"><button type="button" class="no" aria-label="Glump" title="Glump">✕</button><a href="${steam(x.id)}" target="_blank" rel="noopener">Auf Steam</a><button type="button" class="yes" aria-label="Guad" title="Guad">♥︎</button></div>`}
@@ -742,7 +746,7 @@ $('mine-body').addEventListener('click',e=>{const b=e.target.closest('button[dat
 const cand={},parts={};let kat=null,katP=null,ogen='';
 const loadKat=()=>katP??=fetch('katalog/index.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(rows=>{
   const seen=new Set();
-  kat=rows.map(([id,title,game,h])=>{id=String(id);seen.add(id);return byId[id]||(cand[id]={id,title,date:'',game:game?String(game):'',tags:[],p:'',im:'',img:h?CDN+h:''})});
+  kat=rows.map(([id,title,game,h,lang])=>{id=String(id);seen.add(id);if(byId[id])byId[id].lang=lang;return byId[id]||(cand[id]={id,title,date:'',game:game?String(game):'',tags:[],p:'',im:'',img:h?CDN+h:'',lang})});
   kat.push(...all.filter(x=>!seen.has(x.id)));
 }).catch(()=>{katP=null});
 /* Bilder, Trailer, Genres und Beschreibung nachladen */
@@ -767,7 +771,7 @@ function ownSearch(){
   else if(q&&!url){l=src.filter(x=>hit(x,q));const rank=x=>x.key===q||x.key===q+' demo'?0:x.key.startsWith(q)?1:(' '+x.key).includes(' '+q)?2:3;l.sort((a,b)=>rank(a)-rank(b)||a.key.length-b.key.length)}
   $('oi').textContent=!raw?(kat?`Durchsucht ${nf(src.length)} Demos auf Steam.`:katP?'Steam-Verzeichnis wird geladen …':`Das Steam-Verzeichnis lädt gerade nicht. Durchsucht nur die ${nf(src.length)} gespeicherten Demos.`)
     :l.length>24?`${nf(l.length)} Treffer, die besten 24:`:l.length?`${l.length} Treffer. Klick auf ein Bild zeigt Trailer, Genres und Beschreibung.`:!kat&&katP?'Steam-Verzeichnis wird geladen …':'Keine Demo gefunden. Du kannst das Game unten selbst eintragen.';
-  $('ol').innerHTML=l.slice(0,24).map(x=>`<li><button type="button" class="ov" data-view="${esc(x.id)}" aria-label="${esc(name(x))} ansehen">${img(x)}</button><strong>${esc(name(x))}</strong>${actBtn('own',x)}</li>`).join('');
+  $('ol').innerHTML=l.slice(0,24).map(x=>`<li><button type="button" class="ov" data-view="${esc(x.id)}" aria-label="${esc(name(x))} ansehen">${img(x)}</button><strong>${esc(name(x))}</strong>${langNote(x)}${actBtn('own',x)}</li>`).join('');
   const none=!!raw&&!l.length&&(kat||!katP);
   $('om').open=none;
   if(none){$('ot').value=s?s.title:url?'':raw;$('ou').value=s||url?raw:'';$('ob').value='';$('oe').textContent='';ownPreview()}
@@ -780,7 +784,7 @@ function ownList(){
   $('oc').innerHTML=Object.keys(c).length?[['',l.length],...Object.entries(c).sort((a,b)=>b[1]-a[1])].map(([g,n])=>`<button type="button" class="ab${g===ogen?' in':''}" data-g="${esc(g)}" aria-pressed="${g===ogen}">${esc(g||'Alle')} ${n}</button>`).join(''):'';
   $('ogrid').innerHTML=l.filter(x=>!ogen||gen(x).includes(ogen)).map(x=>`<article><button type="button" class="ov" data-view="${esc(x.id)}" aria-label="${esc(name(x))} ansehen">${img(x)}</button>
     <h3>${esc(name(x))}</h3><div class="genres">${gen(x).slice(0,4).map(g=>`<span class="gb" style="--g:${gcol(g)}">${esc(g)}</span>`).join('')||'<span class="gb" style="--g:#6b6488">Ohne Genre</span>'}</div>
-    <div class="ox">${actBtn('pot',x)}<button type="button" class="ab" data-rm="${esc(x.id)}">Entfernen</button></div></article>`).join('')||'<p class="rempty">Noch nichts in deiner Liste. Such oben nach einem Titel.</p>';
+    ${langNote(x)}<div class="ox">${actBtn('pot',x)}<button type="button" class="ab" data-rm="${esc(x.id)}">Entfernen</button></div></article>`).join('')||'<p class="rempty">Noch nichts in deiner Liste. Such oben nach einem Titel.</p>';
 }
 function ownShow(){ownList();const p=loadKat();ownSearch();p.then(ownSearch)}
 async function ownAdd(x){

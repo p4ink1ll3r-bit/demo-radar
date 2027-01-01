@@ -20,6 +20,6 @@ Manuell: Reiter **Actions** → **Demos aktualisieren** → **Run workflow**. Do
 - `data.js` – die Demo-Daten (wird vom Update erzeugt)
 - `data/details.json` – Zwischenspeicher für Screenshots und Trailer
 - `scripts/update.py` – holt die Daten von Steam
-- `scripts/katalog.py` – baut `katalog/`, das Verzeichnis aller Steam-Demos für die Eigene Liste, nimmt Demos heraus, die es auf Steam nicht mehr gibt, und merkt sich, welche Deutsch können (nur die zeigt „Entdecken“) (Steam erlaubt keine direkten Abfragen aus dem Browser)
+- `scripts/katalog.py` – baut `katalog/`, das Verzeichnis aller Steam-Demos für die Eigene Liste, nimmt Demos heraus, die es auf Steam nicht mehr gibt, und merkt sich, welche Englisch und Deutsch können („Entdecken“ zeigt nur Demos mit Englisch) (Steam erlaubt keine direkten Abfragen aus dem Browser)
 - `theme/eigene.css` – Aussehen der Eigenen Liste
 - `theme/neon.css` – Neon-Design passend zum Logo (wird zuletzt geladen), `theme/icon.svg` – Symbol im Browser-Tab

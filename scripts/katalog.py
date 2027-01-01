@@ -1,9 +1,9 @@
 """Baut katalog/: Verzeichnis aller Steam-Demos fuer die Suche im Reiter "Eigene Liste".
-index.json  [[demo-id, titel, hauptspiel-id oder 0, titelbild, 1 = kann Deutsch], ...]
+index.json  [[demo-id, titel, hauptspiel-id oder 0, titelbild, sprachen], ...]
 00.json ... 99.json  Details je Demo (Fach = demo-id // 10 % 100)
 ids.json    alle verfuegbaren Demo-IDs als Abstaende, damit die Seite Topf und Eigene Liste pruefen kann
-Nimmt ausserdem Demos aus data.js, die es auf Steam nicht mehr gibt, und haengt dort an jede Zeile 1 (kann Deutsch) oder 0;
-danach filtert der Reiter Entdecken. Macht die Demo keine Sprachangabe, zaehlt das Hauptspiel.
+Nimmt ausserdem Demos aus data.js, die es auf Steam nicht mehr gibt, und haengt dort an jede Zeile die Sprachen:
+'de', 'en', 'de,en' oder '' (weder noch). Danach filtert der Reiter Entdecken. Macht die Demo keine Sprachangabe, zaehlt das Hauptspiel.
 Verfuegbar heisst: Demo ist sichtbar, das Hauptspiel ist in Deutschland sichtbar und fuehrt die Demo noch auf.
 Aufruf: python scripts/katalog.py (nach update.py)"""
 import json, os, subprocess, time
@@ -78,19 +78,20 @@ def available(i, x): return not parent(x) or (ok(games[parent(x)]) and lists(gam
 demos = {i: x for i, x in demos.items() if available(i, x)}
 good = set(demos) | {i for i, x in extra.items() if available(i, x)}
 print('Verfuegbar', len(good), flush=True)
-def german(x):
-    langs = x.get('supported_languages') or games.get(parent(x), {}).get('supported_languages') or []
-    return int(any(l.get('elanguage') == 1 and l.get('supported') for l in langs))  # 1 = Deutsch
-keep = [r[:7] + [german(demos.get(int(r[0])) or extra[int(r[0])])] for r in rows if int(r[0]) in good]
+def langs(x):
+    have = x.get('supported_languages') or games.get(parent(x), {}).get('supported_languages') or []
+    have = {l.get('elanguage') for l in have if l.get('supported')}
+    return ','.join(k for n, k in ((1, 'de'), (0, 'en')) if n in have)
+keep = [r[:7] + [langs(demos.get(int(r[0])) or extra[int(r[0])])] for r in rows if int(r[0]) in good]
 if len(keep) < len(rows) * .8: raise SystemExit('Ungewoehnlich viele Demos fehlen, nichts geaendert')
-if sum(r[7] for r in keep) < len(keep) * .1: raise SystemExit('Sprachangaben fehlen, nichts geaendert')
+if sum('en' in r[7] for r in keep) < len(keep) * .5: raise SystemExit('Sprachangaben fehlen, nichts geaendert')
 
 js = lambda v: json.dumps(v, ensure_ascii=False, separators=(',', ':'))
 def write(name, rows, a, b):  # eine Zeile je Demo, damit Git nur Aenderungen speichert
     with open(os.path.join(OUT, name), 'w') as f: f.write(a + '\n' + ',\n'.join(rows) + '\n' + b + '\n')
 os.makedirs(OUT, exist_ok=True)
 with open(DATA, 'w') as f: f.write('window.DEMOS=[\n' + ',\n'.join(json.dumps(r, ensure_ascii=False) for r in keep) + '\n];\n' + rest)
-print('Sammlung:', len(rows) - len(keep), 'entfernt,', len(keep), 'bleiben, davon auf Deutsch', sum(r[7] for r in keep))
+print('Sammlung:', len(rows) - len(keep), 'entfernt,', len(keep), 'bleiben, davon', sum('en' in r[7] for r in keep), 'mit Englisch,', sum('de' in r[7] for r in keep), 'mit Deutsch')
 
 ids = sorted(good)
 with open(os.path.join(OUT, 'ids.json'), 'w') as f: f.write(js([b - a for a, b in zip([0] + ids, ids)]) + '\n')
@@ -111,7 +112,7 @@ for i, x in sorted(demos.items()):
     tids = [t['tagid'] for t in x.get('tags', [])]
     rel = (x.get('release') or {}).get('steam_release_date')
     pf = x.get('platforms') or {}
-    index.append([i, x['name'], gid, pick(header), german(x)])
+    index.append([i, x['name'], gid, pick(header), langs(x)])
     parts[i // 10 % 100][i] = {
         'd': datetime.fromtimestamp(rel, ZoneInfo('Europe/Berlin')).strftime('%Y-%m-%d') if rel else '',
         't': [tags[t] for t in tids if t in tags][:5], 'g': [n for t, n in GENRES.items() if t in tids],

@@ -40,4 +40,6 @@
 .ci .acts.pa .ab.in{color:var(--yes)!important;border-color:var(--yes)!important}
 #gone{background:var(--panel);border-bottom:1px solid var(--line)}
 #gone .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:12px}
-.node{display:inline-block;font:600 11px/1 var(--f);color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:4px 8px;vertical-align:middle;white-space:nowrap}
+/* Hinweis, wenn Steam für die Demo keine deutsche Sprache angibt */
+.nolang{display:inline-flex;align-items:center;align-self:flex-start;width:fit-content;font:600 12px/1 var(--f);color:#ffc46b;border:1px solid #ffc46b66;border-radius:999px;padding:5px 10px;white-space:nowrap}
+.card header .nolang{margin:0 0 10px}
