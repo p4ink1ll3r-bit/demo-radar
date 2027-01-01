@@ -13,8 +13,6 @@ nav>.wrap{gap:6px!important;min-height:112px;flex-wrap:nowrap!important}
 .logo{display:block!important;flex:none;width:auto!important;margin:0 auto 0 0!important;animation:none!important}
 .logo svg{display:block;width:266px;height:auto;overflow:visible}
 .neon{filter:drop-shadow(0 0 2px #ff9a4d) drop-shadow(0 0 7px #ff7a1a) drop-shadow(0 0 20px #ff6a00)}
-.logo .neon{animation:neon-an 1.5s linear .15s both}
-@keyframes neon-an{0%,9%{opacity:.12}10%,14%{opacity:1}15%,27%{opacity:.15}28%,33%{opacity:.9}34%,42%{opacity:.25}43%,100%{opacity:1}}
 nav button{position:relative;font:500 17px/1 var(--fh)!important;letter-spacing:.035em!important;text-transform:uppercase;min-height:56px;padding:0 16px!important;color:var(--mute)!important;border:0!important;border-radius:8px!important;white-space:nowrap}
 nav button:hover{color:var(--ink)!important;background:none!important}
 nav button[aria-selected=true]{color:var(--warm)!important;background:none!important}
@@ -130,7 +128,6 @@ input:focus-visible,select:focus-visible{outline-offset:0}
 .d{font:500 16px/1.2 var(--fh)!important;color:var(--acc)!important}
 .tags button{font-weight:300;border-color:var(--line)}
 @media(max-width:1180px){nav>.wrap{flex-wrap:wrap!important;padding-block:16px 6px}.logo{width:100%!important}}
-@media(prefers-reduced-motion:reduce){.logo .neon{animation:none}}
 .lk{display:grid!important;grid-template-columns:auto auto 46px 78px;justify-items:start}
 .lk .ab{justify-self:end}
 /* Topf: vor dem Auslosen ganz scharf. Beim Auslosen wird alles dunkel, nur das Game im Rahmen leuchtet */
