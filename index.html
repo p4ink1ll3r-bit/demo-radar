@@ -338,8 +338,8 @@ h1{font-weight:900!important;letter-spacing:-.03em!important}
 
 <section id="v-swipe" class="band" hidden><div class="wrap">
   <div class="swtop">
-    <div><h1>Kommt die Demo in den <em>Topf?</em></h1><p class="sub" id="swh">Like: ab in den Topf für die Auslosung. Dislike: weg damit. Tasten: ← Dislike, → Like.</p></div>
-    <div class="score"><div class="y"><span>Likes</span><b id="nY">0</b></div><div class="n"><span>Nope</span><b id="nN">0</b></div><div class="l"><span>Übrig</span><b id="nL">0</b></div></div>
+    <div><h1>Kommt die Demo in den <em>Topf?</em></h1><p class="sub" id="swh">Guad: ab in den Topf für die Auslosung. Glump: weg damit. Tasten: ← Glump, → Guad.</p></div>
+    <div class="score"><div class="y"><span>Guad</span><b id="nY">0</b></div><div class="n"><span>Glump</span><b id="nN">0</b></div><div class="l"><span>Übrig</span><b id="nL">0</b></div></div>
   </div>
   <div class="ctl sf">
     <div class="ms" id="msg"><button class="btn msb" type="button" aria-expanded="false">Genres ▾</button><div class="msp" hidden><input class="msq" placeholder="Genre suchen …" aria-label="Genre suchen"><div class="msl"></div><div class="msf"><button class="btn msn" type="button">Keine</button><button class="btn msok" type="button">Fertig</button></div></div></div>
@@ -586,7 +586,7 @@ const gcol=g=>GC[g]||'#ff2e88';
 function cardHTML(x,cls,acts){
   const d=DET[x.game||x.id]||{},m=media(x);
   return `<article class="card ${cls}" data-id="${esc(x.id)}">
-    <div class="stamp y">LIKE</div><div class="stamp n">NOPE</div>
+    <div class="stamp y">GUAD</div><div class="stamp n">GLUMP</div>
     <div class="cm"><div class="media">${m.length?'':'<div class="noimg">Keine Bilder bei Steam hinterlegt</div>'}</div>
     ${m.length>1?`<div class="strip">${m.map((s,i)=>`<button type="button" data-i="${i}" class="${s.k==='v'?'play':''}" aria-label="${s.k==='v'?'Trailer':'Screenshot '+i}"><img src="${esc(s.k==='v'?s.thumb:s.src)}" alt=""></button>`).join('')}</div>`:''}</div>
     <div class="ci">
@@ -594,7 +594,7 @@ function cardHTML(x,cls,acts){
       <div class="genres">${(gen(x).filter(g=>g!=='Indie'&&g!=='Early Access').concat(gen(x).includes('Indie')?['Indie']:[]).slice(0,4)).map(g=>`<span class="gb" style="--g:${gcol(g)}">${esc(g)}</span>`).join('')||'<span class="gb" style="--g:#6b6488">Ohne Genre</span>'}</div>
       <div class="meta">${d.dev&&d.dev.length?'von '+esc(d.dev.join(', '))+' · ':''}${x.date?'Demo seit '+esc(since(x)):'Selbst eingetragen'}${x.p?' · '+esc(pf(x.p)):''}</div></header>
     <div class="body"><p>${esc(plain(d.desc)||'Keine Beschreibung bei Steam.')}</p><div class="tags">${x.tags.map(t=>`<span>#${esc(t)}</span>`).join('')}</div></div>
-    ${acts||`<div class="acts"><button type="button" class="no" aria-label="Dislike">✕</button><a href="${steam(x.id)}" target="_blank" rel="noopener">Auf Steam</a><button type="button" class="yes" aria-label="Like">♥</button></div>`}
+    ${acts||`<div class="acts"><button type="button" class="no" aria-label="Glump" title="Glump">✕</button><a href="${steam(x.id)}" target="_blank" rel="noopener">Auf Steam</a><button type="button" class="yes" aria-label="Guad" title="Guad">♥</button></div>`}
     </div>
   </article>`;
 }
@@ -628,7 +628,7 @@ function vote(v){
   if(hls){hls.destroy();hls=null}
   c.querySelector('video')?.pause();
   c.classList.add(v==='y'?'goR':'goL');
-  if(v==='y'){tune([523,659,784,1047],.07);pop('Like','py');burst('y')}else{tune([330,247,165],.08);pop('Nope','pn');burst('n');$('deck').classList.remove('shake');void $('deck').offsetWidth;$('deck').classList.add('shake')}
+  if(v==='y'){tune([523,659,784,1047],.07);pop('Guad','py');burst('y')}else{tune([330,247,165],.08);pop('Glump','pn');burst('n');$('deck').classList.remove('shake');void $('deck').offsetWidth;$('deck').classList.add('shake')}
   $('nY').parentElement.classList.toggle('bump',v==='y');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   setTimeout(deal,reduce?0:420);

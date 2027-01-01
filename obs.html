@@ -69,18 +69,19 @@ h1{font:800 46px/1 Inter,sans-serif!important;color:var(--ink)!important;text-sh
 /* Neon-Design wie theme/neon.css, nur für 1920x1080 */
 :root{--bg:#0d0d11;--ink:#f2f3f6;--mute:#9497a4;--line:#2a2b34;--warm:#fff1e2;--glow:0 0 3px #ff9a4d,0 0 14px #ff7a1a,0 0 38px #ff6a00b0}
 body{font-family:Outfit,sans-serif!important;background:radial-gradient(1200px 560px at 50% -80px,#3a1a0799,transparent 70%),#0d0d11!important}
-header{top:34px!important}
-.logo{display:block!important}
-.logo svg{display:block;width:500px;margin:0 auto;overflow:visible}
+header{top:62px!important;left:auto!important;right:90px!important;text-align:right!important}
+/* Logo oben links, auch über dem Gewinner-Fenster */
+.logo{display:block!important;position:fixed;left:70px;top:40px;z-index:12}
+.logo svg{display:block;width:410px;overflow:visible}
 .neon{filter:drop-shadow(0 0 3px #ff9a4d) drop-shadow(0 0 12px #ff7a1a) drop-shadow(0 0 34px #ff6a00)}
-h1{font:500 50px/1 Oswald,sans-serif!important;letter-spacing:0!important;text-transform:uppercase;margin-top:24px!important}
+h1{font:500 50px/1 Oswald,sans-serif!important;letter-spacing:0!important;text-transform:uppercase;margin-top:0!important}
 h1 em{font:600 1.32em/.8 'Dancing Script',cursive;text-transform:none;color:var(--warm);text-shadow:var(--glow)}
 .sub{font:300 26px/1.2 Outfit,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:var(--mute)!important;margin-top:12px!important;min-height:32px}
-#grid{top:356px;bottom:60px}
+#grid{top:236px;bottom:60px}
 .tile{border-radius:14px;border-width:2px!important;background:#15161c!important}
-.tile img{filter:blur(9px) brightness(.55) saturate(.7)}
+.tile img{filter:blur(var(--bl,2px)) brightness(.85)}
 .tile.hit,.tile.won{border-color:var(--warm)!important;box-shadow:0 0 12px #ff7a1a,0 0 54px #ff6a00!important}
-.tile.hit img{filter:blur(5px) brightness(1.15)}.tile.won img{filter:none}
+.tile.hit img{filter:blur(calc(var(--bl,2px)*.5)) brightness(1.1)}.tile.won img{filter:none}
 .empty{font:300 34px Outfit,sans-serif!important}
 .win{background:#0d0d11e0!important}
 .box{border:3px solid var(--warm)!important;box-shadow:0 0 16px #ff7a1a,0 0 110px #ff6a0099,0 40px 120px #000c!important;background:#15161c!important}
@@ -108,10 +109,12 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const qs=new URLSearchParams(location.search),GIST=qs.get('gist')||'',KEY=qs.get('key')||'';
 if(qs.get('bg')==='0')document.body.classList.add('clear');
-const all=Object.fromEntries((window.DEMOS||[]).map(([id,title,date,game])=>[id,{id,title,game}]));
+const all=Object.fromEntries((window.DEMOS||[]).map(([id,title,date,game,,,im])=>[id,{id,title,game,im}]));
 const DET=window.DETAILS||{};
 const name=x=>x.title.replace(/\s*\(?Demo\)?$/i,'');
 const head=x=>{const d=DET[x.game||x.id];return d&&d.header||`https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${encodeURIComponent(x.game||x.id)}/header.jpg`};
+/* fehlt das Titelbild, das kleine Steam-Bild der Demo nehmen */
+document.addEventListener('error',e=>{const i=e.target,x=i.tagName==='IMG'&&all[i.dataset.app];if(!x||!x.im)return;i.removeAttribute('data-app');i.src=`https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${encodeURIComponent(x.id)}/${x.im}/capsule_231x87.jpg`},true);
 let pot=[],spinning=false,seen=new Set(),hideT=null;
 
 /* Sound */
@@ -127,9 +130,10 @@ function render(ids){
   pot=ids.filter(id=>all[id]);
   const n=pot.length,cols=Math.max(3,Math.min(8,Math.ceil(Math.sqrt(n*1.9))));
   const rows=Math.max(1,Math.ceil(n/cols));
-  const w=Math.min((1740-(cols-1)*22)/cols,((650-(rows-1)*22)/rows)*460/215);
+  const w=Math.min((1740-(cols-1)*22)/cols,((740-(rows-1)*22)/rows)*460/215);
   $('grid').style.gridTemplateColumns=`repeat(${cols},${Math.floor(w)}px)`;
-  $('grid').innerHTML=pot.map(id=>`<div class="tile" data-id="${esc(id)}"><img src="${esc(head(all[id]))}" alt=""></div>`).join('');
+  $('grid').style.setProperty('--bl',Math.max(2,w*.008).toFixed(1)+'px'); // große Kacheln brauchen mehr Unschärfe
+  $('grid').innerHTML=pot.map(id=>`<div class="tile" data-id="${esc(id)}"><img src="${esc(head(all[id]))}" data-app="${esc(id)}" alt=""></div>`).join('');
   $('empty').hidden=n>0;
   $('sub').textContent=n?`${n} Games im Topf`:'';
 }
@@ -154,7 +158,7 @@ function win(t){
   tune([523,659,784,1047,784,1047,1319],.11);
   setTimeout(()=>{
     const conf=Array.from({length:90},(_,i)=>`<i style="--x:${Math.random()*1920}px;--d:${(Math.random()*1.6+1.4).toFixed(2)}s;--w:${(Math.random()*.8).toFixed(2)}s;--c:${['#ff7a1a','#ffffff','#ffb36b','#fff1e2'][i%4]}"></i>`).join('');
-    $('win').innerHTML=`<div class="conf">${conf}</div><div class="box"><div class="wl">Winner</div><img src="${esc(head(x))}" alt=""><h2>${esc(name(x))}</h2><p>${esc((d.dev||[]).join(', '))}</p></div>`;
+    $('win').innerHTML=`<div class="conf">${conf}</div><div class="box"><div class="wl">Winner</div><img src="${esc(head(x))}" data-app="${esc(x.id)}" alt=""><h2>${esc(name(x))}</h2><p>${esc((d.dev||[]).join(', '))}</p></div>`;
     $('win').hidden=false;spinning=false;$('sub').textContent='Viel Spaß!';
     hideT=setTimeout(()=>{$('win').hidden=true},30000);
   },1400);
